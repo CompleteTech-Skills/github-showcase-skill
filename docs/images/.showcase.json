@@ -1,6 +1,6 @@
 {
- "config_sha256": "09228dc8378c61982db1ba451bb46dc545fdfab2bc45169feb81ff005daf240e",
- "fingerprint": "c6b359fa5c2659b908c5b348ec4c365f344766e1fd4f47f387a72816764e47bb",
+ "config_sha256": "06c33ba1e49aafdf8cd56813a9b1ac3c193bba6dc7d026f9adc9e6a12b142214",
+ "fingerprint": "dbfbc1c9da2cea53f17d7357f884e8f6db815c9a2836c5a76f894990bd66febe",
  "inputs": {
   "description": "Generate CompleteTech LLC GitHub banners, cards, icons and READMEs, with repository checks and metadata plans.",
   "icon_sha256": "a1bbf17b8f066ec7e8442a323d4b1a21656a8f8788a1e54ece6f83e76dde7bf5",
@@ -70,10 +70,10 @@
    "sha256": "ef088e8fe22f3e62ad6b77bfe34fa618f17c1157447452b2139b8897d885d4cd"
   },
   "card.svg": {
-   "bytes": 27727,
-   "fingerprint": "c6b359fa5c2659b908c5b348ec4c365f344766e1fd4f47f387a72816764e47bb",
+   "bytes": 27038,
+   "fingerprint": "dbfbc1c9da2cea53f17d7357f884e8f6db815c9a2836c5a76f894990bd66febe",
    "repository_id": 1433830462,
-   "sha256": "c44a9db0388202a334a2cf032cb8d27c562aa3bd4aee726d0351671d36d1b092"
+   "sha256": "bfd9022922c0100412fdeb62e16e04ecdee1a9c854187119383897af57d6decb"
   }
  },
  "provenance": {
