@@ -478,19 +478,23 @@ def _noise(w=400, h=400):
     return Image.frombytes("RGB", (w, h), bytes(rnd.getrandbits(8) for _ in range(w * h * 3)))
 
 
-def test_images_budget_lossless_and_lossy(tmp_path):
+def test_cli_image_budget_and_lossy_approval(capsys, tmp_path):
     from PIL import Image
     dark = Image.new("RGBA", (100, 100), (0, 0, 0, 0))
     dark.paste((20, 20, 30, 255), (10, 10, 40, 40))
     readme = ("![Flow](docs/big.png)\n<img src=\"docs/noise.png\" alt=\"\">\n![Logo](public/hero.png)\n"
-              "![New](assets/examples/new.png)\n![Dark](docs/dark.png)\n![Remote](https://x.test/a.png)\n"
+              "![Dark](docs/dark.png)\n![Remote](https://x.test/a.png)\n"
               "```mermaid\ngraph TD\nclassDef a fill:#000\n```\n")
-    root = write(tmp_path, {"README.md": readme, "docs/big.png": _png(_gradient(), compress_level=0),
+    root = write(tmp_path / "repo", {"README.md": readme, "docs/big.png": _png(_gradient(), compress_level=0),
                             "docs/noise.png": _png(_noise()), "public/hero.png": _png(_noise()),
-                            "assets/examples/new.png": _png(_noise(500, 500)), "docs/dark.png": _png(dark)})
-    tree = C.Tree(root)
+                            "docs/dark.png": _png(dark)})
+    git(root, "init", "-q")
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "base")
     out_dir = tmp_path / "candidates"
-    res = C.images_report(tree, ["README.md"], new_paths={"assets/examples/new.png"}, out_dir=out_dir)
+    args = ("--repo-dir", root, "content", "images", *NO_ESTATE)
+    code, res = run_content(capsys, *args, "--out-dir", out_dir)
+    assert code == 0 and res["result"] == "warn"
     by = {r["path"]: r for r in res["images"]}
     assert "warn:image-weight" in by["docs/big.png"]["flags"] and by["docs/big.png"]["lossless"]["check"] == "ok"
     plan = {(p["path"], p["kind"]): p for p in res["plan"]}
@@ -500,24 +504,19 @@ def test_images_budget_lossless_and_lossy(tmp_path):
     assert cand.tobytes() == Image.open(root / "docs/big.png").tobytes()  # pixel-identical candidate
     assert (root / "docs/big.png").stat().st_size > (out_dir / "docs/big.png").stat().st_size
     assert by["public/hero.png"]["protected"] and not [p for p in res["plan"] if p["path"] == "public/hero.png"]
-    assert "fail:image-weight" in by["assets/examples/new.png"]["flags"]
     assert {x["path"] for x in res["needs_approval"]} >= {"docs/noise.png"}
     assert "warn:dark-theme" in by["docs/dark.png"]["flags"]
     assert res["alt_missing"][0]["target"] == "docs/noise.png" and res["mermaid"]
     assert res["remote"][0]["target"] == "https://x.test/a.png"
-    assert res["result"] == "fail"
-    approved = C.images_report(tree, ["README.md"], approval_id="lossy-3")
+    new_path = "assets/examples/new.png"
+    write(root, {"README.md": readme + f"![New]({new_path})\n", new_path: _png(_noise(500, 500))})
+    code, approved = run_content(capsys, *args, "--approval-id", "lossy-3")
+    assert code == 1 and approved["result"] == "fail"
+    assert {row["path"] for row in approved["images"] if row["new"]} == {new_path}
+    added_image = next(row for row in approved["images"] if row["path"] == new_path)
+    assert "fail:image-weight" in added_image["flags"]
     assert any(p["kind"] == "lossy" and p.get("approval_id") == "lossy-3" for p in approved["plan"])
     assert not approved["needs_approval"]
-
-
-def test_new_files_from_git(tmp_path):
-    root = write(tmp_path, {"README.md": "x", "a.png": b"1"})
-    git(root, "init", "-q")
-    git(root, "add", "-A")
-    git(root, "commit", "-qm", "base")
-    (root / "b.png").write_bytes(b"2")
-    assert C.new_files(C.Tree(root), None) == {"b.png"}
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -1232,12 +1231,6 @@ def test_cli_actions_and_linguist(capsys, tmp_path):
     code, res = run_content(capsys, "--meta", meta, "--repo-dir", root, "content", "linguist", *NO_ESTATE)
     assert code == 0 and res["primary"]["language"] == "Python" and res["gitattributes_lines"] == [
         "reports/** linguist-generated"]
-
-
-def test_cli_images(capsys, tmp_path):
-    root = write(tmp_path / "repo", {"README.md": "![Big](docs/big.png)\n", "docs/big.png": _png(_noise(500, 500))})
-    code, res = run_content(capsys, "--repo-dir", root, "content", "images", *NO_ESTATE)
-    assert code == 0 and res["result"] == "warn" and res["needs_approval"]
 
 
 def test_cli_social_alias_emits_upload_job(capsys, tmp_path):
