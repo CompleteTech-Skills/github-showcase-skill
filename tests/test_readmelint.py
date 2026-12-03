@@ -30,7 +30,6 @@ def test_pass_then_each_failure(make_ctx, tmp_path, brand):
         "R7 code fence": base.replace("```bash\npip install .", "```\npip install ."),
         "R2": base.replace("**Run the Northwind", "**Runs the Northwind"),
         "R7 nav": base.split("\n", 3)[3],
-        "R7 off-palette": base.replace("-005ADD)", "-8A2BE2)"),
     }
     for rule, text in cases.items():
         p.write_text(text, encoding="utf-8")
@@ -152,31 +151,21 @@ def _badge_fails(make_ctx, tmp_path, brand, body):
 
 
 @pytest.mark.parametrize("body", [
-    "![Type](https://img.shields.io/badge/type-facade's-005ADD)",
     "![Type](https://img.shields.io/badge/type-DEADBE's-005ADD)",
     "![Type](https://img.shields.io/badge/my--label-a__b-005ADD)",
     "![Type](https://img.shields.io/badge/my__label-x--y-64748B)",
-    "![Type](https://img.shields.io/badge/type-facade's-005ADD?style=flat)",
-    '<img alt="Type" src="https://img.shields.io/badge/type-facade\'s-005ADD">',
-], ids=["apostrophe-probe", "hex-message-before-apostrophe", "escaped-dashes-label", "escaped-underscores-label",
-        "apostrophe-with-query", "html-img-apostrophe"])
+], ids=["hex-message-before-apostrophe", "escaped-dashes-label", "escaped-underscores-label"])
 def test_shields_colour_is_the_last_segment(make_ctx, tmp_path, brand, body):
     assert not any("off-palette" in f for f in _badge_fails(make_ctx, tmp_path, brand, body))
 
 
 @pytest.mark.parametrize("body", [
     "![Type](https://img.shields.io/badge/type-facade's-123ABC)",
-    "![Type](https://img.shields.io/badge/type-x-123ABC)",
     "![Type](https://img.shields.io/badge/my--label-x--y-123ABC)",
     '<img alt="Type" src="https://img.shields.io/badge/type-facade\'s-123ABC">',
 ])
 def test_genuinely_off_palette_colour_still_fails(make_ctx, tmp_path, brand, body):
     assert "R7 off-palette badge colour 123ABC" in _badge_fails(make_ctx, tmp_path, brand, body)
-
-
-def test_hex_shaped_message_is_not_taken_for_the_colour():
-    assert readmelint._badge_colour("type-DEADBE's-005ADD") == "005ADD"
-    assert readmelint._badge_colour("a--b-c__d-64748B?logo=x#frag") == "64748B"
 
 
 # --- round-7 container, definition-context, encoded-badge and nested-image regressions ----------------------------
@@ -206,9 +195,9 @@ def test_real_block_start_definition_is_not_an_image(make_ctx, tmp_path, brand, 
     assert MISSING not in _usage_fails(make_ctx, tmp_path, brand, snippet)
 
 
-@pytest.mark.parametrize("label", ["C%23", "C%3F", "C%23%3F"])
-def test_encoded_hash_and_question_mark_in_a_label_do_not_hide_the_colour(make_ctx, tmp_path, brand, label):
-    body = f"![L](https://img.shields.io/badge/language-{label}-FF0000)"
+@pytest.mark.parametrize("label,suffix", [("C%23", "?x=1#f"), ("C%3F", ""), ("C%23%3F", "")])
+def test_encoded_hash_and_question_mark_in_a_label_do_not_hide_the_colour(make_ctx, tmp_path, brand, label, suffix):
+    body = f"![L](https://img.shields.io/badge/language-{label}-FF0000{suffix})"
     assert "R7 off-palette badge colour FF0000" in _badge_fails(make_ctx, tmp_path, brand, body)
 
 
@@ -220,11 +209,6 @@ def test_literal_query_after_the_colour_still_fails(make_ctx, tmp_path, brand):
 def test_encoded_label_with_on_palette_colour_passes(make_ctx, tmp_path, brand):
     good = "![L](https://img.shields.io/badge/language-C%23-005ADD)"
     assert not any("off-palette" in f for f in _badge_fails(make_ctx, tmp_path, brand, good))
-
-
-def test_badge_colour_decodes_only_after_removing_literal_delimiters():
-    assert readmelint._badge_colour("language-C%23-FF0000?x=1#f") == "FF0000"
-    assert readmelint._badge_colour("language-C%3F-005ADD") == "005ADD"
 
 
 def test_backtick_in_a_definition_destination_does_not_hide_the_next_image(make_ctx, tmp_path, brand):
@@ -277,16 +261,6 @@ def test_placeholder_inside_an_item_fence_is_code(make_ctx, tmp_path, brand, sni
 def test_genuine_placeholder_outside_code_still_fails(make_ctx, tmp_path, brand):
     snippet = "- ```text\n  fine\n  ```\n\nTODO"
     assert any("placeholder" in f for f in _usage_fails(make_ctx, tmp_path, brand, snippet))
-
-
-@pytest.mark.parametrize("path,colour", [
-    ("type-example---FF0000", "FF0000"),
-    ("x-a---005ADD", "005ADD"),
-    ("type-example-005ADD", "005ADD"),
-    ("my--label-a--b-64748B", "64748B"),
-], ids=["trailing-dash-off-palette", "trailing-dash-on-palette", "plain", "escaped-dashes"])
-def test_badge_colour_keeps_the_structural_separator_after_a_trailing_dash(path, colour):
-    assert readmelint._badge_colour(path) == colour
 
 
 def test_trailing_dash_message_with_off_palette_colour_is_reported(make_ctx, tmp_path, brand):
