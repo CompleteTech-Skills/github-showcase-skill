@@ -42,30 +42,28 @@ def all_argv(plan):
 
 
 # ----------------------------------------------------------------------------------------------- capture-query
-def test_capture_query_org_and_user():
+def test_capture_query_routes_reads_to_raw_and_normalized_paths():
     r = PJ.capture_query("Pick-Your-AI", 1)
     g = r["reads"][0]["argv"]
     assert g[:3] == ["gh", "api", "graphql"] and "org=Pick-Your-AI" in g and "number=1" in g
     assert g[-1].startswith("query=@") and g[-1].endswith("project_capture.graphql")
     assert r["reads"][2]["argv"] == ["gh", "api", "--paginate", "orgs/Pick-Your-AI/projectsV2/1/fields"]
     assert "mutation" not in r["query"] and "options { id name color description }" in r["query"]
+    assert r["reads"][0]["out"] == "registry/projects/workstream-overview.template.json"
+    assert "--out registry/projects/workstream-overview.spec.json" in r["normalize"]
+    assert "registry/projects" in r["mkdir"]
+    assert PJ.capture_query("CompleteTech-LLC", 4)["reads"][0]["out"] == "registry/projects/completetech-llc-4.capture.json"
     u = PJ.capture_query("@me", 7)
     assert "login=CompleteDotTech" in u["reads"][0]["argv"] and u["reads"][1]["argv"][2] == "users/CompleteDotTech/projectsV2/7"
     with pytest.raises(ShowcaseError):
         PJ.capture_query("bad owner", 1)
 
 
-def test_capture_query_reference_board_saves_raw_where_writer_reads():
-    r = PJ.capture_query("Pick-Your-AI", 1)
-    assert r["reads"][0]["out"] == "registry/projects/workstream-overview.template.json"  # writer.py PROJECT_CAPTURE
-    assert "--out registry/projects/workstream-overview.spec.json" in r["normalize"]
-    assert "registry/projects" in r["mkdir"]
-    assert PJ.capture_query("CompleteTech-LLC", 4)["reads"][0]["out"] == "registry/projects/completetech-llc-4.capture.json"
-
-
 # ----------------------------------------------------------------------------------------------- normalize
 def test_normalize_reference_capture():
-    s = PJ.normalize(cap("reference-capture.json"))
+    capture = cap("reference-capture.json")
+    capture["data"]["organization"]["projectV2"]["items"] = {"nodes": [{"id": "synthetic-board-item"}]}
+    s = PJ.normalize(capture)
     assert s["number"] == 1 and s["mode"] == "A" and s["public"] is False
     st = PJ._field(s, "Status")
     assert st["dataType"] == "SINGLE_SELECT" and [o["name"] for o in st["options"]] == ["Todo", "In Progress", "Done"]
@@ -83,7 +81,7 @@ def test_normalize_reference_capture():
     assert set(d["missing_views"]) == {"Current cycle", "Backlog", "My items", "Shipped"}
     assert any(v["view"] == "Roadmap" for v in d["view_mismatch"])
     assert any(c["rule"] == "D2" and c["result"] == "fail" for c in s["short_description_checks"])  # no final period
-    assert '"items"' not in json.dumps(s)  # items are never captured into the template
+    assert "items" not in s and "synthetic-board-item" not in json.dumps(s)
 
 
 def test_normalize_accepts_bare_and_user_shapes_and_flags_issue_fields():
