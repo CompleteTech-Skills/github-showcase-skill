@@ -9,7 +9,7 @@ from conftest import run_cli
 def test_foreign_intro_requires_own_mark_and_tagline(tmp_path):
     from PIL import Image
     out = tmp_path / "intro.svg"
-    base = ("--format", "json", "intro", "--org", "Jev-Engineering", "--out", out)
+    base = ("--format", "json", "intro", "--org", "AI-Ascension", "--out", out)
     missing = run_cli(*base)
     assert missing.returncode == 4 and "needs-input:org-mark" in missing.stdout
     assert not out.exists()
@@ -21,7 +21,7 @@ def test_foreign_intro_requires_own_mark_and_tagline(tmp_path):
     rendered = run_cli(*base, "--mark", mark, "--tagline", "Synthetic example")
     assert rendered.returncode == 0, rendered.stdout + rendered.stderr
     svg = out.read_text(encoding="utf-8")
-    assert "Jev Engineering mark" in svg
+    assert "AI Ascension mark" in svg
     assert "CompleteTech" not in svg
     assert "Innovation at Every Integration" not in svg
 
