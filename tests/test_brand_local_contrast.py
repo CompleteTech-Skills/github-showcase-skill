@@ -25,7 +25,7 @@ def fixture(tmp_path, owner):
 
 @pytest.mark.parametrize("owner,expected", [
     ("CompleteTech-LLC", {"#1E3A8A", "#005ADD", "#64748B"}),
-    ("Jev-Engineering", {"#8B5CF6", "#22D3EE", "#64748B"}),
+    ("Jev-Engineering", {"#E551BA", "#F386A1", "#64748B"}),
     ("LibreEvolve", {"#065F46", "#10B981", "#64748B"}),
 ])
 def test_cli_local_badge_actual_outlines_have_small_text_contrast(tmp_path, owner, expected):
