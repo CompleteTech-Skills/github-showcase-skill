@@ -9,7 +9,8 @@ description: >-
   enterprises and organizations as a Mermaid tree with a high-definition render. Read-only toward GitHub: it emits
   files, JSON plans and gh/writer jobs. Use when creating, polishing or auditing any CompleteTech, AI Ascension, Jev
   Engineering, jevplay-games, LibreEvolve or TouchedByAnAgent repo, README, org, org profile, GitHub Project or the
-  Enterprise so it matches the rest of the estate.
+  Enterprise so it matches the rest of the estate, or
+  for another owner's repo after onboarding that owner's own brand.
 version: 1.0.0
 metadata:
   openclaw:
@@ -58,7 +59,7 @@ Every surface uses one **dark** design on both GitHub themes (decision 21): navy
 | Coverage must be reported or a repository verified as done | `lint all`, then `doctor` |
 | You need to know before running whether a repository, org, profile or the Enterprise was already showcased, or a finished run must be recorded | `provenance check TARGET` first, `provenance stamp TARGET` last ([recorded-output evidence](references/provenance.md)) |
 
-Do not use it for accounts outside the estate. Excluded owners (BunsDev, GoZippy, h-mascot, lmvdz, GalaxyRuler, and per decisions 1 and 2 MetatronAngelAgent and PrompDev) are refused with exit 2, and T3 owners before co-owner sign-off (Pick-Your-AI, Jevelopers-neatHack-2026) are refused with exit 2 unless the global `--allow-t3` is passed for that run.
+It works for any owner, but never apply the CompleteTech identity to an account outside the estate: onboard that owner's own brand first (below). Excluded owners (BunsDev, GoZippy, h-mascot, lmvdz, GalaxyRuler, and per decisions 1 and 2 MetatronAngelAgent and PrompDev) are refused with exit 2, and T3 owners before co-owner sign-off (Pick-Your-AI, Jevelopers-neatHack-2026) are refused with exit 2 unless the global `--allow-t3` is passed for that run.
 
 Another operator must first establish their own verified, authorized estate and identity inputs through the
 [full-run workflow](references/full-run-prompt.md) and [local brand onboarding](references/brand-onboarding.md).
