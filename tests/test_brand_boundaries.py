@@ -23,9 +23,10 @@ from test_credit_identity_boundary import identity_sections
 
 def is_complete_tech_identity(owner, row):
     # The estate standard identifies CompleteDotTech as the personal profile;
-    # Northwind is the documented fictional CompleteTech demonstration.
-    # Neither exception depends on the family assignment being tested.
-    return owner in {"CompleteDotTech", "Northwind-Trading-Co"} or row["display_name"].startswith("CompleteTech")
+    # Northwind is the documented fictional CompleteTech demonstration;
+    # CT-Infrastructure is CompleteTech's own org under its short name.
+    # No exception depends on the family assignment being tested.
+    return owner in {"CompleteDotTech", "Northwind-Trading-Co", "CT-Infrastructure"} or row["display_name"].startswith("CompleteTech")
 
 
 def assert_independent_family(owner, row):
