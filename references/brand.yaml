@@ -141,7 +141,7 @@ chart:
   archived_opacity: 0.5
   # orgs the account chart treats as HOLD (left off unless --allow-hold), beside the estate-wide HOLD families;
   # Chart-only organization omission; this does not relax root-account or consent gates.
-  hold: [romgenie-archive-repostiory, romgenie-following-repos]
+  hold: [romgenie-archive, romgenie-forks]
   enterprise: {accent: "#FFC300", eyebrow: "#FFC300", fill: "#001F3F", fill_opacity: 0.4, edge_opacity: 0.45}
   neutral:
     eyebrow: "#94A3B8"
@@ -763,9 +763,9 @@ orgs:
     family_topics: []
     hub_url: https://touchedbyanagent.com
     footer: true    # decision 18 includes TouchedByAnAgent ("all of them"); set to hold only if the user declines on the review page
-  romgenie-following-repos:
+  romgenie-forks:
     family: romgenie
-    former_slugs: []
+    former_slugs: [romgenie-following-repos]
     tier: T2-R
     display_name: romgenie following
     nav_name: romgenie following
@@ -774,9 +774,9 @@ orgs:
     brand_topic: completetech
     family_topics: []
     footer: false
-  romgenie-archive-repostiory:
+  romgenie-archive:
     family: romgenie
-    former_slugs: []
+    former_slugs: [romgenie-archive-repostiory]
     tier: T2-R
     display_name: romgenie archive
     nav_name: romgenie archive
@@ -825,9 +825,64 @@ orgs:
     family_topics: []
     footer: true
 
+  CompleteTech-Agent-Tools:
+    family: completetech
+    former_slugs: []
+    tier: T1
+    display_name: CompleteTech Agent Tools
+    nav_name: CompleteTech Agent Tools
+    eyebrow: AGENT TOOLS
+    brand_topic: completetech
+    family_topics: []
+    footer: true
+
+  CompleteTech-AI-Benchmarks:
+    family: completetech
+    former_slugs: []
+    tier: T1
+    display_name: CompleteTech AI Benchmarks
+    nav_name: CompleteTech AI Benchmarks
+    eyebrow: AI BENCHMARKS
+    brand_topic: completetech
+    family_topics: []
+    footer: true
+
+  CompleteTech-Hackathon-Submissions:
+    family: completetech
+    former_slugs: []
+    tier: T1
+    display_name: CompleteTech Hackathon Submissions
+    nav_name: CompleteTech Hackathon Submissions
+    eyebrow: HACKATHONS
+    brand_topic: completetech
+    family_topics: []
+    footer: true
+
+  CompleteTech-Review:
+    family: completetech
+    former_slugs: []
+    tier: T1
+    display_name: CompleteTech Review
+    nav_name: CompleteTech Review
+    eyebrow: REVIEW
+    brand_topic: completetech
+    family_topics: []
+    footer: true
+
+  CompleteTech-Streaming:
+    family: completetech
+    former_slugs: []
+    tier: T1
+    display_name: CompleteTech Streaming
+    nav_name: CompleteTech Streaming
+    eyebrow: STREAMING
+    brand_topic: completetech
+    family_topics: []
+    footer: true
+
 owners:
   # decisions 1 and 2: MetatronAngelAgent is out of scope and PrompDev is another person's account
   excluded: [BunsDev, GoZippy, h-mascot, lmvdz, GalaxyRuler, MetatronAngelAgent, PrompDev]
   hold: []
   t3: [Pick-Your-AI, Jevelopers-neatHack-2026]
-  watching: [romgenie-following-repos]
+  watching: [romgenie-forks]

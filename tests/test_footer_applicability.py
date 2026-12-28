@@ -12,9 +12,9 @@ from conftest import run_cli
     ("Northwind-Trading-Co", "sample", False, False, "n/a"),
     ("Northwind-Trading-Co", "sample", False, "hold", "hold"),
     ("Northwind-Trading-Co", "sample", False, True, "fail"),
-    ("romgenie-following-repos", "sample", True, False, "n/a"),
-    ("romgenie-following-repos", "sample", False, False, "hold"),
-    ("romgenie-following-repos", ".github", False, False, "fail"),
+    ("romgenie-forks", "sample", True, False, "n/a"),
+    ("romgenie-forks", "sample", False, False, "hold"),
+    ("romgenie-forks", ".github", False, False, "fail"),
 ])
 def test_footer_doctor_agreement(brand, tmp_path, owner, repo, fork, footer, expected):
     raw = copy.deepcopy(brand.raw)
@@ -84,9 +84,9 @@ def test_repository_footer_rechecks_scoped_consent(brand, tmp_path, grant_scope,
     ("LibreEvolve", "sample", False, False, "public", "n/a", "exempt"),
     ("Northwind-Trading-Co", "sample", False, True, "private", "unknown", "fail"),
     ("Northwind-Trading-Co", "sample", False, "hold", "public", "hold", "hold"),
-    ("romgenie-following-repos", "sample", True, False, "public", "n/a", "exempt"),
-    ("romgenie-following-repos", "sample", False, False, "public", "hold", "hold"),
-    ("romgenie-following-repos", ".github", False, False, "public", "unknown", "fail"),
+    ("romgenie-forks", "sample", True, False, "public", "n/a", "exempt"),
+    ("romgenie-forks", "sample", False, False, "public", "hold", "hold"),
+    ("romgenie-forks", ".github", False, False, "public", "unknown", "fail"),
     ("Northwind-Trading-Co", "sample", False, True, None, "unknown", "fail"),
 ])
 def test_no_checkout_footer_applicability(brand, tmp_path, owner, repo, fork, footer, visibility, expected, check_result):

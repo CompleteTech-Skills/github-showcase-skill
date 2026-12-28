@@ -43,7 +43,7 @@ def test_org_topics_map_and_alias(brand):
     t = standard("topics")
     assert "completetech-llc" not in t["aliases"]
     assert t["org_topics"]["CompleteTech-LLC"] == "completetech-llc"
-    assert t["org_topics"]["romgenie-following-repos"] is None and t["org_topics"]["romgenie-archive-repostiory"] is None
+    assert t["org_topics"]["romgenie-forks"] is None and t["org_topics"]["romgenie-archive"] is None
     assert t["org_topics"]["CompleteTech-Pokemon"] == "completetech-tcg"
 
 
