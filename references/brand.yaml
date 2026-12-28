@@ -880,6 +880,17 @@ orgs:
     family_topics: []
     footer: true
 
+  CT-Infrastructure:
+    family: completetech
+    former_slugs: []
+    tier: T1
+    display_name: CT Infrastructure
+    nav_name: CT Infrastructure
+    eyebrow: INFRASTRUCTURE
+    brand_topic: completetech
+    family_topics: []
+    footer: true
+
 owners:
   # decisions 1 and 2: MetatronAngelAgent is out of scope and PrompDev is another person's account
   excluded: [BunsDev, GoZippy, h-mascot, lmvdz, GalaxyRuler, MetatronAngelAgent, PrompDev]

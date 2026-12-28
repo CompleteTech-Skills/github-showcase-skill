@@ -616,6 +616,17 @@
    "nav_name": "AI Ascension",
    "tier": "T2"
   },
+  "CT-Infrastructure": {
+   "brand_topic": "completetech",
+   "display_name": "CT Infrastructure",
+   "eyebrow": "INFRASTRUCTURE",
+   "family": "completetech",
+   "family_topics": [],
+   "footer": true,
+   "former_slugs": [],
+   "nav_name": "CT Infrastructure",
+   "tier": "T1"
+  },
   "CompleteDotTech": {
    "brand_topic": "completetech",
    "description": null,
