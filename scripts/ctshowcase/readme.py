@@ -146,8 +146,9 @@ def nav_line(ctx: RepoContext) -> str:
                 "references/skill-family.md) · [Contributing](CONTRIBUTING.md)")
         return line + (" · Internal" if not ctx.public else "")
     f = ctx.facts
-    contrib = "CONTRIBUTING.md" if f.exists("CONTRIBUTING.md") else f"https://github.com/{owner}/.github/blob/main/CONTRIBUTING.md"
-    sec = "SECURITY.md" if f.exists("SECURITY.md") else f"https://github.com/{owner}/.github/blob/main/SECURITY.md"
+    guides = org.get("community_owner") or owner  # an org without its own .github points at the org that has the files
+    contrib = "CONTRIBUTING.md" if f.exists("CONTRIBUTING.md") else f"https://github.com/{guides}/.github/blob/main/CONTRIBUTING.md"
+    sec = "SECURITY.md" if f.exists("SECURITY.md") else f"https://github.com/{guides}/.github/blob/main/SECURITY.md"
     if ctx.det["variant"] == "F":
         items = [f"**{org.get('nav_name') or org.get('display_name')}**", f"[All checkers](https://github.com/{owner})"]
         if f.exists("docs/REFERENCE.md"):

@@ -443,6 +443,7 @@ orgs:
     tier: T1
     display_name: CompleteTech Skills
     nav_name: CompleteTech LLC Skills
+    community_owner: CompleteTech-LLC
     description: Claude and Codex agent skills for the agentic-services lifecycle, from discovery to invoice. A CompleteTech LLC organization.
     eyebrow: SKILLS
     banner_category: null
@@ -559,6 +560,7 @@ orgs:
     mark: assets/orgs/CompleteTech-Data/mark.png
     display_name: CompleteTech Data
     nav_name: CompleteTech Data
+    community_owner: CompleteTech-LLC
     description: Business directories and public datasets, mostly for Ohio. A CompleteTech LLC organization.
     eyebrow: DATA
     brand_topic: completetech
@@ -574,6 +576,7 @@ orgs:
     mark: assets/orgs/CompleteTech-Games/mark.png
     display_name: CompleteTech Games
     nav_name: CompleteTech Games
+    community_owner: CompleteTech-LLC
     description: Crossword, puzzle and strategy game projects. A CompleteTech LLC organization.
     eyebrow: GAMES
     brand_topic: completetech
@@ -589,6 +592,7 @@ orgs:
     mark: assets/orgs/CompleteTech-Directories/mark.png
     display_name: CompleteTech Directories
     nav_name: CompleteTech Directories
+    community_owner: CompleteTech-LLC
     description: Directory websites and the data behind them. A CompleteTech LLC organization.
     eyebrow: DIRECTORIES
     brand_topic: completetech
@@ -604,6 +608,7 @@ orgs:
     mark: assets/orgs/CompleteTech-Hardware/mark.png
     display_name: CompleteTech Hardware
     nav_name: CompleteTech Hardware
+    community_owner: CompleteTech-LLC
     description: KiCad electronics projects and hardware build tooling. A CompleteTech LLC organization.
     eyebrow: HARDWARE
     brand_topic: completetech
@@ -634,6 +639,7 @@ orgs:
     mark: assets/orgs/CompleteTech-DiscordApps/mark.png
     display_name: CompleteTech Discord Apps
     nav_name: CompleteTech Discord Apps
+    community_owner: CompleteTech-LLC
     description: Discord apps and community bots. Not affiliated with Discord Inc. A CompleteTech LLC organization.
     eyebrow: DISCORD APPS
     brand_topic: completetech
@@ -649,6 +655,7 @@ orgs:
     mark: assets/orgs/CompleteTech-Patent-IP/mark.png
     display_name: CompleteTech Patent and IP
     nav_name: CompleteTech Patent and IP
+    community_owner: CompleteTech-LLC
     description: Patent research and intellectual-property tracking tools. A CompleteTech LLC organization.
     eyebrow: PATENT AND IP
     brand_topic: completetech
@@ -831,6 +838,7 @@ orgs:
     tier: T1
     display_name: CompleteTech Agent Tools
     nav_name: CompleteTech Agent Tools
+    community_owner: CompleteTech-LLC
     eyebrow: AGENT TOOLS
     brand_topic: completetech
     family_topics: []
@@ -842,6 +850,7 @@ orgs:
     tier: T1
     display_name: CompleteTech AI Benchmarks
     nav_name: CompleteTech AI Benchmarks
+    community_owner: CompleteTech-LLC
     eyebrow: AI BENCHMARKS
     brand_topic: completetech
     family_topics: []
@@ -853,6 +862,7 @@ orgs:
     tier: T1
     display_name: CompleteTech Hackathon Submissions
     nav_name: CompleteTech Hackathon Submissions
+    community_owner: CompleteTech-LLC
     eyebrow: HACKATHONS
     brand_topic: completetech
     family_topics: []
@@ -864,6 +874,7 @@ orgs:
     tier: T1
     display_name: CompleteTech Review
     nav_name: CompleteTech Review
+    community_owner: CompleteTech-LLC
     eyebrow: REVIEW
     brand_topic: completetech
     family_topics: []
@@ -875,6 +886,7 @@ orgs:
     tier: T1
     display_name: CompleteTech Streaming
     nav_name: CompleteTech Streaming
+    community_owner: CompleteTech-LLC
     eyebrow: STREAMING
     brand_topic: completetech
     family_topics: []
@@ -886,6 +898,7 @@ orgs:
     tier: T1
     display_name: CT Infrastructure
     nav_name: CT Infrastructure
+    community_owner: CompleteTech-LLC
     eyebrow: INFRASTRUCTURE
     brand_topic: completetech
     family_topics: []

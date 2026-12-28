@@ -618,6 +618,7 @@
   },
   "CT-Infrastructure": {
    "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
    "display_name": "CT Infrastructure",
    "eyebrow": "INFRASTRUCTURE",
    "family": "completetech",
@@ -654,6 +655,7 @@
   },
   "CompleteTech-AI-Benchmarks": {
    "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
    "display_name": "CompleteTech AI Benchmarks",
    "eyebrow": "AI BENCHMARKS",
    "family": "completetech",
@@ -665,6 +667,7 @@
   },
   "CompleteTech-Agent-Tools": {
    "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
    "display_name": "CompleteTech Agent Tools",
    "eyebrow": "AGENT TOOLS",
    "family": "completetech",
@@ -724,6 +727,7 @@
   },
   "CompleteTech-Data": {
    "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
    "description": "Business directories and public datasets, mostly for Ohio. A CompleteTech LLC organization.",
    "display_name": "CompleteTech Data",
    "eyebrow": "DATA",
@@ -740,6 +744,7 @@
   },
   "CompleteTech-Directories": {
    "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
    "description": "Directory websites and the data behind them. A CompleteTech LLC organization.",
    "display_name": "CompleteTech Directories",
    "eyebrow": "DIRECTORIES",
@@ -756,6 +761,7 @@
   },
   "CompleteTech-DiscordApps": {
    "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
    "description": "Discord apps and community bots. Not affiliated with Discord Inc. A CompleteTech LLC organization.",
    "display_name": "CompleteTech Discord Apps",
    "eyebrow": "DISCORD APPS",
@@ -772,6 +778,7 @@
   },
   "CompleteTech-Games": {
    "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
    "description": "Crossword, puzzle and strategy game projects. A CompleteTech LLC organization.",
    "display_name": "CompleteTech Games",
    "eyebrow": "GAMES",
@@ -788,6 +795,7 @@
   },
   "CompleteTech-Hackathon-Submissions": {
    "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
    "display_name": "CompleteTech Hackathon Submissions",
    "eyebrow": "HACKATHONS",
    "family": "completetech",
@@ -799,6 +807,7 @@
   },
   "CompleteTech-Hardware": {
    "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
    "description": "KiCad electronics projects and hardware build tooling. A CompleteTech LLC organization.",
    "display_name": "CompleteTech Hardware",
    "eyebrow": "HARDWARE",
@@ -884,6 +893,7 @@
   },
   "CompleteTech-Patent-IP": {
    "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
    "description": "Patent research and intellectual-property tracking tools. A CompleteTech LLC organization.",
    "display_name": "CompleteTech Patent and IP",
    "eyebrow": "PATENT AND IP",
@@ -917,6 +927,7 @@
   },
   "CompleteTech-Review": {
    "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
    "display_name": "CompleteTech Review",
    "eyebrow": "REVIEW",
    "family": "completetech",
@@ -953,6 +964,7 @@
   "CompleteTech-Skills": {
    "banner_category": null,
    "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
    "description": "Claude and Codex agent skills for the agentic-services lifecycle, from discovery to invoice. A CompleteTech LLC organization.",
    "display_name": "CompleteTech Skills",
    "eyebrow": "SKILLS",
@@ -984,6 +996,7 @@
   },
   "CompleteTech-Streaming": {
    "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
    "display_name": "CompleteTech Streaming",
    "eyebrow": "STREAMING",
    "family": "completetech",
