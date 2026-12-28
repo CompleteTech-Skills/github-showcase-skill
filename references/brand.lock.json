@@ -61,8 +61,8 @@
    "fill_opacity": 0.4
   },
   "hold": [
-   "romgenie-archive-repostiory",
-   "romgenie-following-repos"
+   "romgenie-archive",
+   "romgenie-forks"
   ],
   "junction": "#FFC300",
   "labels": {
@@ -616,6 +616,18 @@
    "nav_name": "AI Ascension",
    "tier": "T2"
   },
+  "CT-Infrastructure": {
+   "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
+   "display_name": "CT Infrastructure",
+   "eyebrow": "INFRASTRUCTURE",
+   "family": "completetech",
+   "family_topics": [],
+   "footer": true,
+   "former_slugs": [],
+   "nav_name": "CT Infrastructure",
+   "tier": "T1"
+  },
   "CompleteDotTech": {
    "brand_topic": "completetech",
    "description": null,
@@ -640,6 +652,30 @@
    },
    "skills_license_wording": "CompleteTech LLC names, logos, seals, and brand assets are reserved and are not licensed for reuse except to identify this project.",
    "tier": "T1-user"
+  },
+  "CompleteTech-AI-Benchmarks": {
+   "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
+   "display_name": "CompleteTech AI Benchmarks",
+   "eyebrow": "AI BENCHMARKS",
+   "family": "completetech",
+   "family_topics": [],
+   "footer": true,
+   "former_slugs": [],
+   "nav_name": "CompleteTech AI Benchmarks",
+   "tier": "T1"
+  },
+  "CompleteTech-Agent-Tools": {
+   "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
+   "display_name": "CompleteTech Agent Tools",
+   "eyebrow": "AGENT TOOLS",
+   "family": "completetech",
+   "family_topics": [],
+   "footer": true,
+   "former_slugs": [],
+   "nav_name": "CompleteTech Agent Tools",
+   "tier": "T1"
   },
   "CompleteTech-Career-Toolkit": {
    "brand_topic": "completetech",
@@ -691,6 +727,7 @@
   },
   "CompleteTech-Data": {
    "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
    "description": "Business directories and public datasets, mostly for Ohio. A CompleteTech LLC organization.",
    "display_name": "CompleteTech Data",
    "eyebrow": "DATA",
@@ -707,6 +744,7 @@
   },
   "CompleteTech-Directories": {
    "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
    "description": "Directory websites and the data behind them. A CompleteTech LLC organization.",
    "display_name": "CompleteTech Directories",
    "eyebrow": "DIRECTORIES",
@@ -723,6 +761,7 @@
   },
   "CompleteTech-DiscordApps": {
    "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
    "description": "Discord apps and community bots. Not affiliated with Discord Inc. A CompleteTech LLC organization.",
    "display_name": "CompleteTech Discord Apps",
    "eyebrow": "DISCORD APPS",
@@ -739,6 +778,7 @@
   },
   "CompleteTech-Games": {
    "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
    "description": "Crossword, puzzle and strategy game projects. A CompleteTech LLC organization.",
    "display_name": "CompleteTech Games",
    "eyebrow": "GAMES",
@@ -753,8 +793,21 @@
    "skills_license_wording": "CompleteTech LLC names, logos, seals, and brand assets are reserved and are not licensed for reuse except to identify this project.",
    "tier": "T1"
   },
+  "CompleteTech-Hackathon-Submissions": {
+   "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
+   "display_name": "CompleteTech Hackathon Submissions",
+   "eyebrow": "HACKATHONS",
+   "family": "completetech",
+   "family_topics": [],
+   "footer": true,
+   "former_slugs": [],
+   "nav_name": "CompleteTech Hackathon Submissions",
+   "tier": "T1"
+  },
   "CompleteTech-Hardware": {
    "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
    "description": "KiCad electronics projects and hardware build tooling. A CompleteTech LLC organization.",
    "display_name": "CompleteTech Hardware",
    "eyebrow": "HARDWARE",
@@ -840,6 +893,7 @@
   },
   "CompleteTech-Patent-IP": {
    "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
    "description": "Patent research and intellectual-property tracking tools. A CompleteTech LLC organization.",
    "display_name": "CompleteTech Patent and IP",
    "eyebrow": "PATENT AND IP",
@@ -871,6 +925,18 @@
    "skills_license_wording": "CompleteTech LLC names, logos, seals, and brand assets are reserved and are not licensed for reuse except to identify this project.",
    "tier": "T1"
   },
+  "CompleteTech-Review": {
+   "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
+   "display_name": "CompleteTech Review",
+   "eyebrow": "REVIEW",
+   "family": "completetech",
+   "family_topics": [],
+   "footer": true,
+   "former_slugs": [],
+   "nav_name": "CompleteTech Review",
+   "tier": "T1"
+  },
   "CompleteTech-Security": {
    "banner_category": "SECURITY TOOLS",
    "brand_topic": "completetech",
@@ -898,6 +964,7 @@
   "CompleteTech-Skills": {
    "banner_category": null,
    "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
    "description": "Claude and Codex agent skills for the agentic-services lifecycle, from discovery to invoice. A CompleteTech LLC organization.",
    "display_name": "CompleteTech Skills",
    "eyebrow": "SKILLS",
@@ -925,6 +992,18 @@
     "creative-studio"
    ],
    "skills_license_wording": "CompleteTech LLC names, logos, seals, and brand assets are reserved and are not licensed for reuse except to identify this project.",
+   "tier": "T1"
+  },
+  "CompleteTech-Streaming": {
+   "brand_topic": "completetech",
+   "community_owner": "CompleteTech-LLC",
+   "display_name": "CompleteTech Streaming",
+   "eyebrow": "STREAMING",
+   "family": "completetech",
+   "family_topics": [],
+   "footer": true,
+   "former_slugs": [],
+   "nav_name": "CompleteTech Streaming",
    "tier": "T1"
   },
   "CompleteTechDiscord-Games": {
@@ -1037,7 +1116,7 @@
    "nav_name": "jevplay.games",
    "tier": "T2"
   },
-  "romgenie-archive-repostiory": {
+  "romgenie-archive": {
    "brand_topic": "completetech",
    "description": "Retired CompleteTech LLC repositories, kept read-only for reference.",
    "display_name": "romgenie archive",
@@ -1045,11 +1124,13 @@
    "family": "romgenie",
    "family_topics": [],
    "footer": true,
-   "former_slugs": [],
+   "former_slugs": [
+    "romgenie-archive-repostiory"
+   ],
    "nav_name": "romgenie archive",
    "tier": "T2-R"
   },
-  "romgenie-following-repos": {
+  "romgenie-forks": {
    "brand_topic": "completetech",
    "description": "Forks of AI-agent projects followed by CompleteTech LLC. Credit and licenses belong to their upstream authors.",
    "display_name": "romgenie following",
@@ -1057,7 +1138,9 @@
    "family": "romgenie",
    "family_topics": [],
    "footer": false,
-   "former_slugs": [],
+   "former_slugs": [
+    "romgenie-following-repos"
+   ],
    "nav_name": "romgenie following",
    "tier": "T2-R"
   }
@@ -1078,7 +1161,7 @@
    "Jevelopers-neatHack-2026"
   ],
   "watching": [
-   "romgenie-following-repos"
+   "romgenie-forks"
   ]
  },
  "readme": {

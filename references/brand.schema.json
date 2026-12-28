@@ -264,6 +264,10 @@
     "nav_name": {
      "type": "string"
     },
+    "community_owner": {
+     "type": "string",
+     "description": "Org whose .github holds the contributing guide and security policy, for an org without its own."
+    },
     "description": {
      "type": [
       "string",

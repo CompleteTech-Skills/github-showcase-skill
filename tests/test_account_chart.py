@@ -319,13 +319,13 @@ def test_an_org_without_complete_capture_is_never_left_off(brand):
 def test_the_chart_hold_list_works_like_hold_for_the_chart_only(brand):
     """`chart.hold` (user, 2026-11-18: the romgenie archive and following orgs) hides them like HOLD on the chart,
     and changes nothing else: their brand family is not on HOLD."""
-    assert brand.raw["chart"]["hold"] == ["romgenie-archive-repostiory", "romgenie-following-repos"]
-    assert not brand.resolver().family_hold("romgenie-following-repos")
-    d = with_orgs(org("romgenie-following-repos", "northwind-watched"), org("romgenie-archive-repostiory", "old-tool"))
+    assert brand.raw["chart"]["hold"] == ["romgenie-archive", "romgenie-forks"]
+    assert not brand.resolver().family_hold("romgenie-forks")
+    d = with_orgs(org("romgenie-forks", "northwind-watched"), org("romgenie-archive", "old-tool"))
     m, logs = build(brand, d)
-    assert m["orgs"] == [] and {"hold:romgenie-following-repos", "hold:romgenie-archive-repostiory"} <= set(logs)
+    assert m["orgs"] == [] and {"hold:romgenie-forks", "hold:romgenie-archive"} <= set(logs)
     m, _ = build(brand, d, allow_hold=True)
-    assert {o["login"] for o in m["orgs"]} == {"romgenie-following-repos", "romgenie-archive-repostiory"}
+    assert {o["login"] for o in m["orgs"]} == {"romgenie-forks", "romgenie-archive"}
     m, logs = build(brand, with_orgs(org("TouchedByAnAgent")), show=("all-orgs",))
     assert m["orgs"] == [] and "hold:TouchedByAnAgent" in logs  # HOLD precedes --show all-orgs
 

@@ -730,6 +730,9 @@
   "min_public": 5,
   "org_topics": {
    "AI-Ascension": "ai-ascension",
+   "CT-Infrastructure": "ct-infrastructure",
+   "CompleteTech-AI-Benchmarks": "completetech-ai-benchmarks",
+   "CompleteTech-Agent-Tools": "completetech-agent-tools",
    "CompleteTech-Career-Toolkit": "completetech-career-toolkit",
    "CompleteTech-Commerce": "completetech-commerce",
    "CompleteTech-Creative": "completetech-creative",
@@ -737,6 +740,7 @@
    "CompleteTech-Directories": "completetech-directories",
    "CompleteTech-DiscordApps": "completetech-discord-apps",
    "CompleteTech-Games": "completetech-games",
+   "CompleteTech-Hackathon-Submissions": "completetech-hackathon-submissions",
    "CompleteTech-Hardware": "completetech-hardware",
    "CompleteTech-Infrastructure": "completetech-infrastructure",
    "CompleteTech-LLC": "completetech-llc",
@@ -744,8 +748,10 @@
    "CompleteTech-ManageEngine": "completetech-manageengine",
    "CompleteTech-Patent-IP": "completetech-patent-ip",
    "CompleteTech-Pokemon": "completetech-tcg",
+   "CompleteTech-Review": "completetech-review",
    "CompleteTech-Security": "completetech-security",
    "CompleteTech-Skills": "completetech-skills",
+   "CompleteTech-Streaming": "completetech-streaming",
    "CompleteTechDiscord-Games": "completetech-discord-games",
    "Jev-Engineering": "jev-engineering",
    "Jevelopers-neatHack-2026": "ticketstub",
@@ -753,8 +759,8 @@
    "Pick-Your-AI": "pick-your-ai",
    "TouchedByAnAgent": "touchedbyanagent",
    "jevplay-games": "jevplay-games",
-   "romgenie-archive-repostiory": null,
-   "romgenie-following-repos": null
+   "romgenie-archive": null,
+   "romgenie-forks": null
   },
   "private_banned": [
    "pokemon",

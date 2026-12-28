@@ -35,7 +35,10 @@ def test_unapproved_rename_changes_nothing(brand):
     r = R.Resolver(brand, {}, approvals(ids=[]))  # org-005 exists but is not approved
     assert r.canonical("CompleteTech-Pokemon") == "CompleteTech-Pokemon"
     assert r.canonical("CompleTetech-Security") == "CompleteTech-Security"  # org-001 is done: former_slugs covers it
-    assert r.summary()["renames"] == {"completetech-security": "CompleteTech-Security"}  # only the finished org-001 rename
+    # only the finished renames recorded in former_slugs
+    assert r.summary()["renames"] == {"completetech-security": "CompleteTech-Security",
+                                      "romgenie-following-repos": "romgenie-forks",
+                                      "romgenie-archive-repostiory": "romgenie-archive"}
 
 
 def test_approved_ids_keep_watching_exemption_and_disclaimer(brand):
@@ -112,7 +115,7 @@ def test_load_approvals_files(tmp_path, brand):
     r = R.Resolver(brand, {}, ap)
     assert r.canonical("CompleTetech-Security") == "CompleteTech-Security"
     assert r.canonical("CompleteTech-Pokemon") == "CompleteTech-TCG"
-    assert r.canonical("romgenie-following-repos") == "romgenie-following-repos"
+    assert r.canonical("romgenie-following-repos") == "romgenie-forks"  # finished rename (former_slugs)
     assert r.action_approved("org-005") and not r.action_approved("org-003")
 
 

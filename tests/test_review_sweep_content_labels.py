@@ -283,6 +283,21 @@ def test_bootstrap_contributing_rewrites_only_the_template_links(brand):
     assert up_c in out and up_s in out
 
 
+def test_nav_line_uses_the_community_owner_for_an_org_without_its_own_guides(brand, make_ctx):
+    def nav(owner, **row):
+        ctx = make_ctx(**row)
+        ctx.org = dict(ctx.org, **owner)
+        return readme.nav_line(ctx)
+    own = nav({})
+    shared = nav({"community_owner": "Northwind-Guides"})
+    base = "https://github.com/{}/.github/blob/main/{}.md"
+    for name in ("CONTRIBUTING", "SECURITY"):
+        assert base.format("Northwind-Guides", name) not in own
+        assert base.format("Northwind-Guides", name) in shared
+    # only the two guide links move; the org link still names the repository's own org
+    assert shared.replace("Northwind-Guides/.github", "X/.github") == own.replace(f"{N}/.github", "X/.github")
+
+
 # ------------------------------------------------------------------------------------------ current login
 def test_social_preview_and_nav_line_name_the_current_login(fixture_meta, fonts):
     b = load_brand()  # the row is keyed by the current login; the old one is a former slug

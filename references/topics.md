@@ -88,7 +88,7 @@ Low-confidence results log `type-suggestion:<type>:<reason>:override-key=type` w
 | `research`, `dataset` | D | Research, Dataset |
 | `game` | E | Game |
 | `security-check` | F | CVE checker |
-| `fork` | G outside romgenie-following-repos (hero banner, fork note, footer; the note's short form when 0-ahead; review q27); in the watching org no README change | no card |
+| `fork` | G outside romgenie-forks (hero banner, fork note, footer; the note's short form when 0-ahead; review q27); in the watching org no README change | no card |
 | `backup` (and every repo about to be archived) | H | no card |
 | `github-profile` | J (`.github`) or the CompleteDotTech profile rules (`CompleteDotTech/CompleteDotTech`) | no card |
 | `infrastructure`, `hardware`, `documentation`, `workspace` | I when private, C when public | Infrastructure, Hardware, Documentation, Workspace |
@@ -117,7 +117,7 @@ A repo has one home org and may be cross-listed on other orgs through `also_in` 
 | CompleteTech-Games | `completetech-games` | jevplay-games | `jevplay-games` |
 | LibreEvolve | `libreevolve` | TouchedByAnAgent | `touchedbyanagent` |
 | Pick-Your-AI (T3) | `pick-your-ai` | Jevelopers-neatHack-2026 (T3) | `ticketstub` (HOLD) |
-| romgenie-archive-repostiory | none | romgenie-following-repos | none |
+| romgenie-archive | none | romgenie-forks | none |
 
 ## Tech vocabulary and alias map
 

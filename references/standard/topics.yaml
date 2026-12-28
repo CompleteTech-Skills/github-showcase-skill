@@ -123,6 +123,12 @@ org_topics:
   CompleteTech-Patent-IP: completetech-patent-ip
   CompleteTech-Career-Toolkit: completetech-career-toolkit
   CompleteTech-ManageEngine: completetech-manageengine
+  CompleteTech-Streaming: completetech-streaming
+  CompleteTech-Review: completetech-review
+  CompleteTech-Hackathon-Submissions: completetech-hackathon-submissions
+  CompleteTech-AI-Benchmarks: completetech-ai-benchmarks
+  CompleteTech-Agent-Tools: completetech-agent-tools
+  CT-Infrastructure: ct-infrastructure
   AI-Ascension: ai-ascension
   Jev-Engineering: jev-engineering
   jevplay-games: jevplay-games
@@ -130,5 +136,5 @@ org_topics:
   TouchedByAnAgent: touchedbyanagent
   Pick-Your-AI: pick-your-ai
   Jevelopers-neatHack-2026: ticketstub
-  romgenie-following-repos: null
-  romgenie-archive-repostiory: null
+  romgenie-forks: null
+  romgenie-archive: null

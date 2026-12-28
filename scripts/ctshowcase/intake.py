@@ -271,7 +271,7 @@ def classify(meta: dict, brand, resolver) -> list[dict]:
                          "it through also_in (POLICY).")
         elif ahead == 0:
             add("move", "Fork with no commits ahead of upstream: move to the watching org (POLICY).",
-                target_owner=resolver.canonical("romgenie-following-repos") if resolver else "romgenie-following-repos")
+                target_owner=resolver.canonical("romgenie-forks") if resolver else "romgenie-forks")
         elif ahead is None:
             add("keep", "Fork whose commits ahead are unknown: capture `ahead_by` (meta --from-gh) before deciding.",
                 needs="ahead_by")
@@ -279,8 +279,8 @@ def classify(meta: dict, brand, resolver) -> list[dict]:
             add("keep", f"Fork with {ahead} own commits: keep it in its product org (POLICY; README per q27).")
     elif re.search(n["n4_backup"], repo) or re.search(r"(?i)(^|[-_])(backup|bak|old|legacy|copy)([-_]|$)", repo):
         add("archive", "Backup or legacy copy: move to the archive org and archive it there; when in doubt, archive "
-                       "(POLICY).", target_owner=resolver.canonical("romgenie-archive-repostiory") if resolver else
-            "romgenie-archive-repostiory")
+                       "(POLICY).", target_owner=resolver.canonical("romgenie-archive") if resolver else
+            "romgenie-archive")
     else:
         add("keep", "Repository with the user's own work: keep and dress it (Phases 3 to 6 after approval).")
     if not name_ok(repo) and not meta.get("fork"):
