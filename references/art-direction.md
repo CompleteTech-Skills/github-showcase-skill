@@ -27,7 +27,7 @@ Condensed from `ct-std-v1` §9 with decisions 12, 13, 19 and 21 applied. It cove
 | jevplay.games | pink `#F386A1` with a halftone layer (12 px pitch, `#E551BA` at 20%) | magenta `#E551BA` | ink `#1E1E1E`, white | `#1E1E1E` | Retro pixel desktop windows and Jev, the boxy pixel robot | Existing wordmark; Press Start 2P (36 px or larger) |
 | LibreEvolve | dark navy `#021527` | emerald `#10B981`* | faded emerald `#065F46`* | `#F1F5F9` | A lineage tree: most branches fade, one bright path continues | Poppins |
 | Touched By An Agent | maroon `#1D1116` | amber `#F59E0B`* | magenta `#E11D74`* | `#FDF2F8` | One stylized robotic hand, signal ripples, a smart ring | Poppins |
-| romgenie | dark teal `#002C31` | brass `#B8860B`* | lamp glow `#F4C430`* | `#F8FAFC` | Glossy 3D vault objects: chests, tapes, reels; a brass telescope and binoculars for the watching org | Poppins |
+| romgenie | dark slate `#1E293B` | grey `#94A3B8` / `#64748B` | near-black `#0F172A` (small details only) | `#F8FAFC` | Plain archive objects: boxes, folders, a forked branch. Neutral and unbranded | Poppins |
 
 Starred values are approximate until the estate planner re-measures them and publishes `ct-std-v1.1`; families with starred values are `measured: false` in `brand.yaml`, and the generators refuse them without `--allow-unmeasured`.
 
@@ -203,7 +203,7 @@ No text, letters, numbers, symbols, words, labels, signatures, watermarks, logos
 | Jev-Engineering | Precision geometric vector-3D technical illustration on a flat carbon dark background (#161616): matte dark graphite modular surfaces (#1E1E1E, #3D3D3D) with TypeSafe Rose Pink (#F386A1) edges, Vivid Orchid Magenta (#E551BA) active traces, crisp off-white paper (#FEFEFE, #DEDEDE) primitives, and a tiny Emerald (#03AA5C) calibration pip, calm retro-precision mood, zero cyan or teal, no clutter. |
 | LibreEvolve | Minimal glowing illustration on dark navy: a luminous emerald branching structure, soft depth of field, most branches dim and fading, one path bright, calm scientific mood. |
 | TouchedByAnAgent | Glossy 3D product illustration on deep maroon: smooth pink-peach robotics, warm amber glow, soft magenta signal ripples, tasteful and non-suggestive, studio lighting. |
-| romgenie | Glossy illustrated 3D still life in a warm vault: brass-bound objects, soft lamp light from above, dark teal ambient background, storybook-premium finish. |
+| romgenie | Plain flat vector illustration in slate greys on a flat dark slate background: simple archive boxes and folders, even light, no logos, no brand colors, no clutter. |
 
 ## Provenance record (`PROMPTS.md`, one block per committed asset)
 
