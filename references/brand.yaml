@@ -260,28 +260,34 @@ families:
     fonts: {title: fraunces-semibold, eyebrow: mono-medium, subtitle: bricolage-medium, card_name: fraunces-semibold,
             card_body: bricolage-medium, display: fraunces-semibold}
   jev-engineering:
-    badge_brand: "22D3EE"
-    badge_accent: "8B5CF6"
-    measured: false
+    badge_brand: "F386A1"
+    badge_accent: "E551BA"
+    measured: true
     company_label: Jev Engineering
     eyebrow_case: asis
-    canvas: {kind: flat-grid, color: "#010104", grid: "#22D3EE", grid_opacity: 0.07}
+    canvas: {kind: halftone, color: "#161616", dot: "#F386A1", dot_opacity: 0.14, pitch: 12, radius: 1.6}
     tokens:
-      eyebrow: "#22D3EE"
-      title: "#F1F5F9"
-      plate_low: "#0C075C"
-      card_fill: "#0C075C"          # §9.3 avatar field: a dark plate, never a white slab (decision 21)
-      card_ink: "#F1F5F9"
-      chip_key: {bg: "#22D3EE", fg: "#010104"}
-      chip_attr: {bg: "#8B5CF6", fg: "#010104"}
-      bar: {from: "#22D3EE", to: "#8B5CF6", height: 6}
-      edge: {color: "#22D3EE", opacity: 0.28}
-      gold_trace: "#22D3EE"
-      accent: "#22D3EE"
-      accent_mid: "#8B5CF6"
-      accent_deep: "#8B5CF6"
-      icon_ink: "#8B5CF6"
-      icon_spark: "#22D3EE"
+      eyebrow: "#F386A1"
+      title: "#FEFEFE"
+      subtitle: "#DEDEDE"
+      body: "#DEDEDE"
+      muted: "#ABBAB9"
+      ink: "#161616"
+      plate_low: "#1E1E1E"
+      card_fill: "#1E1E1E"          # §9.3 avatar field: dark TypeSafe charcoal plate (decision 21)
+      card_ink: "#FEFEFE"
+      card_edge: "#F386A1"
+      chip_key: {bg: "#F386A1", fg: "#161616"}
+      chip_attr: {bg: "#DEDEDE", fg: "#161616"}
+      bar: {from: "#F386A1", to: "#E551BA", height: 6}
+      edge: {color: "#F386A1", opacity: 0.48}
+      gold_trace: "#F386A1"
+      accent: "#F386A1"
+      accent_mid: "#E551BA"
+      accent_deep: "#D45BB6"
+      signal_core: "#FEFEFE"
+      icon_ink: "#F386A1"
+      icon_spark: "#FEFEFE"
   jevplay-games:
     badge_brand: "F386A1"
     badge_accent: "E551BA"
@@ -729,10 +735,12 @@ orgs:
     tier: T2
     display_name: Jev Engineering
     nav_name: Jev Engineering
-    description: "Jev structured-decision research and tooling. Steward: CompleteTech LLC."
+    description: "Typed-decision tooling and research for TypeSafe AI's Jev. Independent community org. Steward: CompleteTech LLC."
     eyebrow: null
     brand_topic: jev
     family_topics: []
+    topics_extra: [typesafe-ai, system-one, typed-decisions]
+    mark: assets/orgs/Jev-Engineering/mark.png
     footer: true
   jevplay-games:
     family: jevplay-games

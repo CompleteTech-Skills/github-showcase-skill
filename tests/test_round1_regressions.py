@@ -57,7 +57,11 @@ def test_t2_card_never_carries_the_completetech_logo(brand, fonts, owner):
                       "visibility": "public", "language": "Python", "license": "MIT"})
     ctx = RepoContext(brand, meta, None)
     _, _, info = card.render(ctx, fonts)
-    assert info["icon"]["source"] == "family-wordmark" and info["icon"]["path"] is None
+    mark = brand.org(owner).get("mark")
+    if mark:
+        assert info["icon"]["source"] == "org-mark" and info["icon"]["path"] == mark
+    else:
+        assert info["icon"]["source"] == "family-wordmark" and info["icon"]["path"] is None
 
 
 def test_t1_banner_falls_back_to_the_logo(brand, fonts):

@@ -257,46 +257,54 @@
    "measured": true
   },
   "jev-engineering": {
-   "badge_accent": "8B5CF6",
-   "badge_brand": "22D3EE",
+   "badge_accent": "E551BA",
+   "badge_brand": "F386A1",
    "canvas": {
-    "color": "#010104",
-    "grid": "#22D3EE",
-    "grid_opacity": 0.07,
-    "kind": "flat-grid"
+    "color": "#161616",
+    "dot": "#F386A1",
+    "dot_opacity": 0.14,
+    "kind": "halftone",
+    "pitch": 12,
+    "radius": 1.6
    },
    "company_label": "Jev Engineering",
    "eyebrow_case": "asis",
-   "measured": false,
+   "measured": true,
    "tokens": {
-    "accent": "#22D3EE",
-    "accent_deep": "#8B5CF6",
-    "accent_mid": "#8B5CF6",
+    "accent": "#F386A1",
+    "accent_deep": "#D45BB6",
+    "accent_mid": "#E551BA",
     "bar": {
-     "from": "#22D3EE",
+     "from": "#F386A1",
      "height": 6,
-     "to": "#8B5CF6"
+     "to": "#E551BA"
     },
-    "card_fill": "#0C075C",
-    "card_ink": "#F1F5F9",
+    "body": "#DEDEDE",
+    "card_edge": "#F386A1",
+    "card_fill": "#1E1E1E",
+    "card_ink": "#FEFEFE",
     "chip_attr": {
-     "bg": "#8B5CF6",
-     "fg": "#010104"
+     "bg": "#DEDEDE",
+     "fg": "#161616"
     },
     "chip_key": {
-     "bg": "#22D3EE",
-     "fg": "#010104"
+     "bg": "#F386A1",
+     "fg": "#161616"
     },
     "edge": {
-     "color": "#22D3EE",
-     "opacity": 0.28
+     "color": "#F386A1",
+     "opacity": 0.48
     },
-    "eyebrow": "#22D3EE",
-    "gold_trace": "#22D3EE",
-    "icon_ink": "#8B5CF6",
-    "icon_spark": "#22D3EE",
-    "plate_low": "#0C075C",
-    "title": "#F1F5F9"
+    "eyebrow": "#F386A1",
+    "gold_trace": "#F386A1",
+    "icon_ink": "#F386A1",
+    "icon_spark": "#FEFEFE",
+    "ink": "#161616",
+    "muted": "#ABBAB9",
+    "plate_low": "#1E1E1E",
+    "signal_core": "#FEFEFE",
+    "subtitle": "#DEDEDE",
+    "title": "#FEFEFE"
    }
   },
   "jevplay-games": {
@@ -1024,15 +1032,21 @@
   },
   "Jev-Engineering": {
    "brand_topic": "jev",
-   "description": "Jev structured-decision research and tooling. Steward: CompleteTech LLC.",
+   "description": "Typed-decision tooling and research for TypeSafe AI's Jev. Independent community org. Steward: CompleteTech LLC.",
    "display_name": "Jev Engineering",
    "eyebrow": null,
    "family": "jev-engineering",
    "family_topics": [],
    "footer": true,
    "former_slugs": [],
+   "mark": "assets/orgs/Jev-Engineering/mark.png",
    "nav_name": "Jev Engineering",
-   "tier": "T2"
+   "tier": "T2",
+   "topics_extra": [
+    "typesafe-ai",
+    "system-one",
+    "typed-decisions"
+   ]
   },
   "Jevelopers-neatHack-2026": {
    "brand_topic": null,
