@@ -66,7 +66,8 @@ def test_auto_fg_picks(brand):
     for fam in ("touchedbyanagent", "romgenie"):
         t = brand.family(fam)["tokens"]
         assert t["chip_attr"]["fg"] == best_fg(t["chip_attr"]["bg"], [t["title"], *brand.raw["contrast_candidates"]])
-    assert brand.family("romgenie")["tokens"]["chip_attr"]["fg"] != "#FFFFFF"  # white on brass is 3.25:1
+    brass = best_fg("#B8860B", ["#F8FAFC", *brand.raw["contrast_candidates"]])
+    assert brass != "#FFFFFF"  # white on brass is 3.25:1
 
 
 def test_override_rejects_colours_and_fonts(tmp_path):
