@@ -41,6 +41,8 @@ IMAGES = Path("docs/images")
 SIDECAR = IMAGES / ".showcase.json"
 TEMPLATE_REPO = "CompleteTech-LLC/completetech-repo-template"  # intake.TEMPLATE_REPO, the `new --template` default
 COMMIT_HOOKS = ("pre-commit", "prepare-commit-msg", "commit-msg", "post-commit")
+GIT_TIMEOUT_SECONDS = 30
+SUMMARY_DIAGNOSTIC_LIMIT = 200
 
 
 def _sidecar() -> dict:
@@ -124,7 +126,7 @@ def has_staged_index(*, allow_icon_removal: bool = False, snapshot: str | None =
     baseline = [parent] if parent else []
     changes = subprocess.run(["git", "diff", "--cached", "--name-status", "--no-renames",
                               "--ignore-submodules=none", "-z", *baseline],
-                             check=True, capture_output=True, timeout=30, env=env)
+                             check=True, capture_output=True, timeout=GIT_TIMEOUT_SECONDS, env=env)
     columns = changes.stdout.split(b"\0")
     for status, path in zip(columns[::2], columns[1::2]):
         if path.startswith(b"docs/images/") or path in (b"docs/images", b"README.md", b"CONTRIBUTING.md"):
@@ -133,7 +135,7 @@ def has_staged_index(*, allow_icon_removal: bool = False, snapshot: str | None =
             continue
         return True  # the bare git commit would include these pre-existing staged changes
     result = subprocess.run(["git", "ls-files", "--stage", "-z", "--", IMAGES.as_posix(), SIDECAR.name],
-                            check=True, capture_output=True, timeout=30, env=env)
+                            check=True, capture_output=True, timeout=GIT_TIMEOUT_SECONDS, env=env)
     scratch = os.fsencode(WRITE_SCRATCH_PREFIX)
     for item in result.stdout.split(b"\0"):
         if not item:
@@ -147,7 +149,7 @@ def has_staged_index(*, allow_icon_removal: bool = False, snapshot: str | None =
         if stage != b"0":
             return True
         stored = subprocess.run(["git", "cat-file", "blob", blob.decode("ascii")],
-                                check=True, capture_output=True, timeout=30)
+                                check=True, capture_output=True, timeout=GIT_TIMEOUT_SECONDS)
         try:
             data = json.loads(stored.stdout)
         except ValueError:
@@ -166,7 +168,7 @@ def _index_contents(index: Path) -> bytes | None:
 
 def _head_ref() -> str:
     result = subprocess.run(["git", "symbolic-ref", "--quiet", "--no-recurse", "HEAD"],
-                            capture_output=True, text=True, timeout=30)
+                            capture_output=True, text=True, timeout=GIT_TIMEOUT_SECONDS)
     if result.returncode == 1:
         return "HEAD"
     result.check_returncode()
@@ -175,7 +177,7 @@ def _head_ref() -> str:
 
 def _ref_oid(ref: str) -> str:
     result = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"],
-                            capture_output=True, text=True, timeout=30)
+                            capture_output=True, text=True, timeout=GIT_TIMEOUT_SECONDS)
     if result.returncode not in (0, 1):
         result.check_returncode()
     return result.stdout.strip()
@@ -190,13 +192,13 @@ def _git_operation_in_progress(git_dir: Path) -> bool:
 
 def _has_commit_hooks() -> bool:
     # Porcelain hooks may modify the candidate or enforce local policy.
-    hook_path = subprocess.check_output(["git", "rev-parse", "--git-path", "hooks"], timeout=30)
+    hook_path = subprocess.check_output(["git", "rev-parse", "--git-path", "hooks"], timeout=GIT_TIMEOUT_SECONDS)
     hooks = Path(os.fsdecode(hook_path.removesuffix(b"\n").removesuffix(b"\r")))
     if any(os.access(hooks / name, os.X_OK) for name in COMMIT_HOOKS):
         return True
     # Git versions with named config hooks can run commands outside core.hooksPath.
     config = subprocess.run(["git", "config", "--null", "--get-regexp", r"^hook\..+\.event$"],
-                            capture_output=True, timeout=30)
+                            capture_output=True, timeout=GIT_TIMEOUT_SECONDS)
     if config.returncode not in (0, 1):
         config.check_returncode()
     events = {record.partition(b"\n")[2] for record in config.stdout.split(b"\0")}
@@ -232,21 +234,21 @@ def _update_head(ref: str, parent: str, commit: str, subject: str,
         try:
             transaction.stdin.write(f"{option}update HEAD {commit} {parent}\nprepare\n".encode("ascii"))
             transaction.stdin.flush()
-            prepared = reader.submit(transaction.stdout.readline).result(timeout=30)
+            prepared = reader.submit(transaction.stdout.readline).result(timeout=GIT_TIMEOUT_SECONDS)
             if prepared.rstrip(b"\r\n") != b"prepare: ok":
-                transaction.communicate(timeout=30)
+                transaction.communicate(timeout=GIT_TIMEOUT_SECONDS)
                 if _head_ref() != ref or _ref_oid("HEAD") != parent:
                     return False
                 errors.seek(0)
                 raise RuntimeError(f"Could not prepare the Git ref update: {errors.read().strip()}")
             if _head_ref() != ref:
-                transaction.communicate(b"abort\n", timeout=30)
+                transaction.communicate(b"abort\n", timeout=GIT_TIMEOUT_SECONDS)
                 return False
             # Keep index.lock present while installing the checked index. If
             # Git fails to commit, restore the former index under the same lock.
             try:
                 os.replace(snapshot, index)
-                transaction.communicate(b"commit\n", timeout=30)
+                transaction.communicate(b"commit\n", timeout=GIT_TIMEOUT_SECONDS)
                 if transaction.returncode:
                     errors.seek(0)
                     raise RuntimeError(f"Could not commit the Git ref update: {errors.read().strip()}")
@@ -263,39 +265,40 @@ def prepare_commit_index(index: Path, snapshot: Path, ref: str, message: str, pa
     """Commit the checked tree against its checked parent, then install the successful index."""
     env = {**os.environ, "GIT_INDEX_FILE": str(snapshot)}
     git_dir = Path(subprocess.check_output(["git", "rev-parse", "--absolute-git-dir"],
-                                           text=True, timeout=30).rstrip("\n"))
+                                           text=True, timeout=GIT_TIMEOUT_SECONDS).rstrip("\n"))
     with sidecar_lock(SIDECAR):
         if _git_operation_in_progress(git_dir):
             return "busy"
         parent = subprocess.check_output(["git", "rev-parse", "--verify", f"{ref}^{{commit}}"],
-                                         text=True, timeout=30).strip()
+                                         text=True, timeout=GIT_TIMEOUT_SECONDS).strip()
         original = _index_contents(index)
         if original is None:
             snapshot.unlink()
-            subprocess.run(["git", "read-tree", "--empty"], check=True, timeout=30, env=env)
+            subprocess.run(["git", "read-tree", "--empty"], check=True, timeout=GIT_TIMEOUT_SECONDS, env=env)
         else:
             snapshot.write_bytes(original)
         staged = subprocess.check_output(["git", "diff", "--cached", "--name-only", "--no-renames",
                                           "--ignore-submodules=none", "-z", parent],
-                                         timeout=30, env=env)
-        staged_tree = subprocess.check_output(["git", "write-tree"], text=True, timeout=30, env=env).strip() \
+                                          timeout=GIT_TIMEOUT_SECONDS, env=env)
+        staged_tree = subprocess.check_output(["git", "write-tree"], text=True, timeout=GIT_TIMEOUT_SECONDS, env=env).strip() \
             if staged else None
         if paths:
-            subprocess.run(["git", "add", "--", *paths], check=True, timeout=30, env=env)
+            subprocess.run(["git", "add", "--", *paths], check=True, timeout=GIT_TIMEOUT_SECONDS, env=env)
         if allow_icon_removal:
-            subprocess.run(["git", "rm", "-q", "--cached", "--", "assets/icon.png"], check=True, timeout=30, env=env)
+            subprocess.run(["git", "rm", "-q", "--cached", "--", "assets/icon.png"], check=True,
+                           timeout=GIT_TIMEOUT_SECONDS, env=env)
         if has_staged_index(allow_icon_removal=allow_icon_removal, snapshot=str(snapshot), parent=parent) \
                 or has_staged_outputs():
             return "blocked"
-        tree = subprocess.check_output(["git", "write-tree"], text=True, timeout=30, env=env).strip()
+        tree = subprocess.check_output(["git", "write-tree"], text=True, timeout=GIT_TIMEOUT_SECONDS, env=env).strip()
         if staged_tree and staged_tree != tree:
             restaged = subprocess.check_output(["git", "diff", "--name-only", "--no-renames",
                                                  "--ignore-submodules=none", "-z", staged_tree, tree],
-                                               timeout=30, env=env)
+                                               timeout=GIT_TIMEOUT_SECONDS, env=env)
             if set(staged.rstrip(b"\0").split(b"\0")).intersection(restaged.rstrip(b"\0").split(b"\0")):
                 return "blocked"
         parent_tree = subprocess.check_output(["git", "rev-parse", f"{parent}^{{tree}}"],
-                                             text=True, timeout=30).strip()
+                                             text=True, timeout=GIT_TIMEOUT_SECONDS).strip()
     if tree == parent_tree:
         return "unchanged"
 
@@ -316,11 +319,11 @@ def prepare_commit_index(index: Path, snapshot: Path, ref: str, message: str, pa
             return "hooks"
         original_mode = stat.S_IMODE(index.stat().st_mode) if original is not None else None
         sign = subprocess.check_output(["git", "config", "--type=bool", "--default=false", "--get", "commit.gpgSign"],
-                                       text=True, timeout=30).strip()
+                                       text=True, timeout=GIT_TIMEOUT_SECONDS).strip()
         command = ["git", "commit-tree", tree, "-p", parent, "-m", message]
         if sign == "true":
             command.append("-S")
-        commit = subprocess.check_output(command, text=True, timeout=30).strip()
+        commit = subprocess.check_output(command, text=True, timeout=GIT_TIMEOUT_SECONDS).strip()
         subject = message.split("\n", 1)[0]
         # Retain the original bytes in the lock file for recovery after an interrupted process.
         if original is not None and original_mode is not None:
@@ -435,7 +438,7 @@ def summary(meta: str) -> None:
         try:
             r = json.loads(p.stdout)
         except ValueError:
-            lines += [f"- `{cmd}`: no result ({p.stderr.strip()[:200]})"]
+            lines += [f"- `{cmd}`: no result ({p.stderr.strip()[:SUMMARY_DIAGNOSTIC_LIMIT]})"]
             continue
         if cmd == "describe":
             if r.get("action") == "keep":
