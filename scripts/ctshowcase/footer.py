@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 import urllib.error
+import urllib.parse
 import urllib.request
 
 START, END = "<!-- showcase:footer:start -->", "<!-- showcase:footer:end -->"
@@ -228,15 +229,89 @@ def _check_footer_impl(brand, readme_text: str) -> tuple[str, list[str]]:
     return "fail:missing", []
 
 
+def _validate_https_url(url: str) -> str:
+    """Validate an HTTPS URL with a real authority, no user info, and a valid port if given."""
+    if not isinstance(url, str) or not url:
+        raise ValueError("URL must be a non-empty string")
+    if any(ord(ch) <= 0x20 or ord(ch) == 0x7F for ch in url):
+        raise ValueError("URL must not contain whitespace or control characters")
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme != "https":
+        raise ValueError("only https URLs are allowed")
+    netloc = parsed.netloc
+    if not netloc or "\\" in netloc:
+        raise ValueError("URL must include a valid authority")
+    if parsed.username is not None or parsed.password is not None or "@" in netloc:
+        raise ValueError("URL must not contain user information")
+    if not parsed.hostname:
+        raise ValueError("URL must include a hostname")
+    host_part = netloc.rsplit("]", 1)[1] if netloc.startswith("[") and "]" in netloc else netloc
+    if ":" in host_part:
+        port_text = host_part.rsplit(":", 1)[1]
+        if not port_text or not port_text.isascii() or not port_text.isdigit():
+            raise ValueError("URL port must be a valid integer")
+    port = parsed.port
+    if port is not None and not (1 <= port <= 65535):
+        raise ValueError("URL port must be between 1 and 65535")
+    return url
+
+
+class _HttpsHeadRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Enforce validated HTTPS targets and keep redirected requests HEAD-only."""
+
+    def http_error_302(self, req, fp, code, msg, headers):
+        raw_location = headers.get("location") if "location" in headers else headers.get("uri")
+        if raw_location is None:
+            return super().http_error_302(req, fp, code, msg, headers)
+        if not isinstance(raw_location, str) or any(ord(ch) <= 0x20 or ord(ch) == 0x7F for ch in raw_location):
+            raise urllib.error.URLError("invalid redirect location")
+        try:
+            parsed_loc = urllib.parse.urlsplit(raw_location)
+            if parsed_loc.scheme:
+                # Reject explicit-scheme redirects with missing authority (e.g. "https:///path")
+                # before urljoin can inherit the previous host.
+                _validate_https_url(raw_location)
+            resolved = urllib.parse.urljoin(req.full_url, raw_location)
+            _validate_https_url(resolved)
+        except ValueError as exc:
+            raise urllib.error.URLError(str(exc)) from exc
+        return super().http_error_302(req, fp, code, msg, headers)
+
+    http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if req.get_method() != "HEAD":
+            raise urllib.error.URLError("only HEAD requests are allowed")
+        try:
+            target = _validate_https_url(newurl)
+        except ValueError as exc:
+            raise urllib.error.URLError(str(exc)) from exc
+        new = super().redirect_request(req, fp, code, msg, headers, target)
+        if new is None:
+            return None
+        return urllib.request.Request(
+            target,
+            headers=dict(new.headers.items()),
+            origin_req_host=new.origin_req_host,
+            unverifiable=True,
+            method="HEAD",
+        )
+
+
 def _head(url: str, timeout: float = 20.0) -> int | None:
-    """HTTP status of a read-only HEAD request (None when the host cannot be reached)."""
-    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "github-showcase-skill"})
+    """HTTP status of a read-only HEAD request (None when the host cannot be reached or target is unusable)."""
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:  # fixed https brand URLs only
+        validated = _validate_https_url(url)
+    except ValueError:
+        return None
+    req = urllib.request.Request(validated, method="HEAD", headers={"User-Agent": "github-showcase-skill"})
+    opener = urllib.request.build_opener(_HttpsHeadRedirectHandler())
+    try:
+        with opener.open(req, timeout=timeout) as r:  # validated https URLs only; redirects revalidated and HEAD-only
             return r.status
     except urllib.error.HTTPError as e:
         return e.code
-    except (urllib.error.URLError, OSError):
+    except (urllib.error.URLError, ValueError, OSError):
         return None
 
 
@@ -246,9 +321,11 @@ def online(brand, head=_head) -> tuple[str, list[dict]]:
     rows = []
     for key in ("logo_light_url", "logo_dark_url"):
         url = f[key]
-        if not url.startswith("https://"):
+        try:
+            validated = _validate_https_url(url)
+        except ValueError:
             rows.append({"url": url, "status": None, "result": "fail"})
             continue
-        st = head(url)
+        st = head(validated)
         rows.append({"url": url, "status": st, "result": "pass" if st == 200 else "fail"})
     return ("pass" if all(r["result"] == "pass" for r in rows) else "fail:offline"), rows
