@@ -54,7 +54,9 @@ read `org.md`, `projects.md` and `enterprise.md` under `references/`. Follow the
    and pending holds).
 5. Read the entire generated prompt before sending it. Only public facts may leave the machine. Private
    repositories use only family glyph fields and a neutral name, or stay pending. Keep raw captures, private
-   names, jobs and candidates in scratch; never copy an estate bundle or registry into a repository.
+   names, jobs, candidates, raw generation events and session identifiers in private scratch; never copy an
+   estate bundle or registry into a repository. Shareable provenance uses a non-sensitive local reference
+   and a relative asset name, never a session identifier or absolute local path.
 6. Keep a scratch ledger with target, step, argv, exit, structured result/logs, output paths and sha256.
    After eligibility, capture and checkout identity are established, an optional local `provenance check`
    can compare recorded outputs. Pass the selected metadata/source and `--offline --format json`.
@@ -81,9 +83,10 @@ ESTATE_ROOT = r"<ESTATE_ROOT>"    # empty: isolate registry-free execution below
 INSTALLED_CONFIG = SKILL_DIR / "references/brand.yaml"
 SELECTED_CONFIG = Path(BRAND_CONFIG).resolve() if BRAND_CONFIG else INSTALLED_CONFIG
 CONFIG = ["--config", str(SELECTED_CONFIG)]  # explicit even for the installed config
-ENV = dict(os.environ)
-ENV.pop("SHOWCASE_ESTATE_ROOT", None)
-ENV.pop("SHOWCASE_T3_SIGNOFF_FILE", None)  # select a reviewed file per invocation, never inherit consent
+# Keep only process essentials. Do not inherit tokens, consent paths or unrelated settings.
+PROCESS_ENV_KEYS = ({"PATH", "TMPDIR", "LANG", "LC_ALL"} if os.name == "posix" else
+                    {"PATH", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "PATHEXT", "COMSPEC"})
+ENV = {key: value for key, value in os.environ.items() if key in PROCESS_ENV_KEYS}
 if ESTATE_ROOT:
     SELECTED_ESTATE = Path(ESTATE_ROOT).resolve()
     if not ((SELECTED_ESTATE / "registry/estate.yaml").is_file()
@@ -112,7 +115,9 @@ string argument; `[D]` means append D, not
 literal brackets. Use absolute paths for ALL file arguments, including README, glyph YAML, prompt, candidate,
 keyer inputs, reports and captures. Pass `env=ENV` to every invocation. Global T3 flags go before the command; supported hold/unmeasured flags go
 after it. Rebuild the appropriate prefix for every invocation; do not let one repository's flags leak to another.
-Record the selected config, estate and sign-off sources privately before use. The empty `decisions/` directory
+Record the selected config, estate and sign-off sources privately before use. For separately authorized
+read-only CLI operations, use the operator's existing local CLI setup and its normal authentication store;
+do not copy credentials into this prompt, command arguments, scratch ledger or logs. The empty `decisions/` directory
 contains no records and grants nothing; merely unsetting the environment or pointing at a wholly empty directory
 would still permit the CLI's beside-skill estate fallback. Do not populate this isolation directory with approvals.
 Use only an explicitly selected applicable bundle or sign-off file, and stop if that context is required but missing.
@@ -305,9 +310,12 @@ or required family additions keeps image generation pending; never substitute Co
    then `R content icon check --strict --min-contrast 4.5` (add `--ocr` when available).
    For corner dE 3–5 only, use `--ground-tolerance 5`; never lower QA. First pass wins, with a recorded reason.
    If four candidates fail QA, try four new slots once, then `art-fail`; the surfaces may use the org fallback.
-6. Record provenance in CHECKOUT/assets/PROMPTS.md: verbatim public prompt, date, tool/model, requested seed,
-   references, requested/selected images, selection/reject reasons, skill version, sha256 and size. Record the
-   session id and image filename or `$CODEX_HOME`-relative path, never a real absolute user path. Raw art stays scratch.
+6. Keep raw event streams and session identifiers in private scratch. In CHECKOUT/assets/PROMPTS.md record
+   shareable provenance only: verbatim public prompt, date, tool/model, requested seed, references,
+   requested/selected images, selection/reject reasons, skill version, sha256 and size. Refer to the asset by
+   its repository-relative filename and, if needed, use a non-sensitive local reference to private scratch
+   records. Never include raw events, session identifiers, usernames or absolute local paths in shareable
+   provenance. Raw art stays scratch.
 
 ### Org illustration and pilot (org targets)
 - Fill art-direction's illustration template: verbatim family style lock, org subject, 3–5 approved motif
