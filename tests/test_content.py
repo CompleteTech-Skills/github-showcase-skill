@@ -5,6 +5,7 @@ import json
 import os
 import random
 import re
+import socket
 import subprocess
 from pathlib import Path
 
@@ -264,7 +265,11 @@ def test_online_checks_are_cached_and_paced(brand, tmp_path):
         return f"{o}/support-triage-agent", None
     cache = tmp_path / "cache.json"
     clock = iter(range(1000)).__next__
-    f = C.Fetcher(cache, opener=opener, gh=gh, sleep=sleeps.append, clock=lambda: float(clock()), delay=5)
+    def resolve(host, port, type=socket.SOCK_STREAM):
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", port))]
+
+    f = C.Fetcher(cache, opener=opener, gh=gh, sleep=sleeps.append, clock=lambda: float(clock()), delay=5,
+                  resolve=resolve)
     res = C.links_report(C.Tree(root), ["README.md"], resolver=resolver(brand), fetcher=f, online=True)
     by = {x["target"]: x for x in res["findings"]}
     assert by["https://a.test/ok"]["status"] == "ok" and by["https://a.test/gone"]["status"] == "broken"
