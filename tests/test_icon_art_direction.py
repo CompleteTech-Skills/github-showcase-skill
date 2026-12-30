@@ -3,12 +3,12 @@ import json
 import re
 from pathlib import Path
 import copy
-import os
 import subprocess
 import sys
 
 import pytest
 from conftest import ROOT, meta_dict
+from child_environment import child_environment
 
 from ctshowcase import content as C
 from ctshowcase.errors import NeedsInput
@@ -59,7 +59,7 @@ def test_bundled_normalize_and_check_are_utf8_safe(tmp_path, brand):
     source = tmp_path / "candidate.png"
     glyph_image(brand.style("Northwind-Trading-Co")["tokens"]["chip_attr"]["bg"]).save(source)
     output = tmp_path / "icon.png"
-    env = dict(os.environ, PYTHONIOENCODING="cp1252", PYTHONUTF8="0")
+    env = child_environment(overrides={"PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"})
     for action, extra in (("normalize", ["--in", str(source)]), ("check", [])):
         proc = subprocess.run([sys.executable, str(ROOT / "scripts/showcase.py"), "--meta", str(meta),
                                "--no-repo-dir", "content", "icon", action, "--out", str(output), *extra],
@@ -202,7 +202,7 @@ def test_legacy_config_option_b_does_not_require_glyph_inks(explicit_art_directi
             "--out", str(output)]
     if explicit_art_direction:
         args += ["--art-direction", str(C.SKILL_ART_DIRECTION)]
-    proc = subprocess.run(args, capture_output=True)
+    proc = subprocess.run(args, capture_output=True, env=child_environment())
     assert proc.returncode == 0, proc.stdout.decode("utf-8", errors="replace")
     result = json.loads(proc.stdout.decode("utf-8"))
     assert result["result"] == "ok" and result["missing"] == []
