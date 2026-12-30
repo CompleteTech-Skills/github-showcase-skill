@@ -195,7 +195,8 @@ def test_doctor_banner_incomplete_is_not_done(tmp_path):
 # -- 14: commit script; Action helpers ---------------------------------------------------------------------------------
 def test_commit_script_force_and_pr_error():
     s = (ROOT / "scripts" / "action_commit.sh").read_text()
-    assert "push --force-with-lease" not in s and "git push --force origin" in s and "gh pr list --head" in s and "::error" in s
+    assert "git push --force origin" not in s and "--force-with-lease=" in s and "git ls-remote" in s
+    assert "gh pr list --head" in s and "::error" in s
 
 
 def test_action_prepare_foreign_and_drop(tmp_path):

@@ -1,3 +1,7 @@
+import json
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
@@ -18,6 +22,56 @@ def test_prototypes_pass(name, kind):
 
 def test_ok_card():
     assert lint_bytes("card", OK_CARD.encode())["result"] == "PASS"
+
+
+def test_xml_declaration_and_escaped_title_are_allowed():
+    svg = OK_CARD.replace('aria-label="x: y"', 'aria-label="x &amp; y"').replace(
+        "<title>x: y</title>", "<title>x &amp; y</title>"
+    )
+    raw = ('<?xml version="1.0" encoding="UTF-8"?>\n' + svg).encode()
+    assert lint_bytes("card", raw)["result"] == "PASS"
+
+
+@pytest.mark.parametrize("prefix,needle", [
+    ('<!DOCTYPE svg [<!ENTITY harmless "x">]>', "document type"),
+    ('<?showcase harmless?>', "processing instruction"),
+])
+def test_xml_directives_are_rejected(prefix, needle):
+    r = lint_bytes("card", (prefix + OK_CARD).encode())
+    assert r["result"] == "FAIL"
+    assert any(needle in failure.lower() for failure in r["fails"]), r["fails"]
+
+
+def test_malformed_xml_is_structured_failure():
+    r = lint_bytes("card", (OK_CARD + "<broken>").encode(), "broken.svg")
+    assert r["result"] == "FAIL"
+    assert r["file"] == "broken.svg" and r["bytes"] == len((OK_CARD + "<broken>").encode())
+    assert any(f.startswith("S01 not well-formed:") for f in r["fails"])
+
+
+def test_over_budget_returns_without_calling_parser(monkeypatch):
+    def forbidden(*args, **kwargs):
+        raise AssertionError("XML parser called for an over-budget file")
+
+    monkeypatch.setattr(ET, "fromstring", forbidden)
+    r = lint_bytes("card", b" " * 40001, "large.svg")
+    assert r["result"] == "FAIL"
+    assert r["fails"] == ["S10 size 40001 > 40000"]
+    assert r["bytes"] == 40001 and r["animated"] is False
+
+
+def test_cli_emits_structured_xml_failure(tmp_path):
+    path = tmp_path / "directive.svg"
+    path.write_text('<?showcase x?>' + OK_CARD, encoding="utf-8")
+    script = Path(__file__).resolve().parents[1] / "scripts" / "showcase.py"
+    proc = subprocess.run(
+        [sys.executable, str(script), "lint", "svg", "--kind", "card", str(path)],
+        cwd=script.parent.parent, capture_output=True, text=True, check=False,
+    )
+    assert proc.returncode != 0
+    row = json.loads(proc.stdout)
+    assert row["file"] == str(path) and row["result"] == "FAIL"
+    assert row["bytes"] == path.stat().st_size and row["fails"]
 
 
 NEG = {
