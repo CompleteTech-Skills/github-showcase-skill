@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Run the complete pytest inventory in disjoint file batches, two at a time.
 
 Each child uses ordinary pytest and writes its completion receipt only after
@@ -16,6 +17,8 @@ import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
+WORKER_LIMIT = 2
+BATCH_LIMIT = 16
 
 
 class Inventory:
@@ -97,7 +100,27 @@ def inventory_of(result):
     return data
 
 
-def run(report_dir):
+def partition_files(by_file, count):
+    """Balance whole files deterministically, preserving stable tie breaks."""
+    groups = [[] for _ in range(min(count, len(by_file)))]
+    weights = [0] * len(groups)
+    for file in sorted(by_file, key=lambda path: (-len(by_file[path]), path)):
+        group = min(range(len(groups)), key=lambda index: (weights[index], index))
+        groups[group].append(file)
+        weights[group] += len(by_file[file])
+    return groups
+
+
+def select_shard(by_file, shard_index, shard_count):
+    if shard_count < 1 or shard_index < 0 or shard_index >= shard_count:
+        raise ValueError("shard count must be positive and index must be in [0, shard-count)")
+    groups = partition_files(by_file, shard_count)
+    if shard_index >= len(groups) or not groups[shard_index]:
+        raise ValueError("shard selection is empty")
+    return sorted(groups[shard_index])
+
+
+def run(report_dir, shard_index=None, shard_count=None):
     collection = invoke(report_dir / "collection.json", [], collect_only=True)
     try:
         inventory = inventory_of(collection)["collected"]
@@ -107,20 +130,26 @@ def run(report_dir):
     by_file = {}
     for item in inventory:
         by_file.setdefault(item["file"], []).append(item["nodeid"])
-    # Whole files stay together. Small disjoint batches keep the two ordinary
-    # pytest processes occupied without relying on a worker-status protocol.
-    groups = [[] for _ in range(min(16, len(by_file)))]
-    weights = [0] * len(groups)
-    for file in sorted(by_file, key=lambda path: (-len(by_file[path]), path)):
-        group = min(range(len(groups)), key=lambda index: (weights[index], index))
-        groups[group].append(file)
-        weights[group] += len(by_file[file])
-    print(json.dumps({"collected": len(inventory), "files": len(by_file),
-                      "batches": len(groups), "workers": 2}), flush=True)
+
+    total_files = len(by_file)
+    total_tests = len(inventory)
+    if shard_count is None:
+        assigned_files = sorted(by_file)
+        shard_identity = None
+    else:
+        assigned_files = select_shard(by_file, shard_index, shard_count)
+        shard_identity = {"index": shard_index, "count": shard_count}
+
+    assigned_tests = sum(len(by_file[file]) for file in assigned_files)
+    batches = partition_files({file: by_file[file] for file in assigned_files}, BATCH_LIMIT)
+    print(json.dumps({"shard": shard_identity, "assigned_tests": assigned_tests,
+                      "total_tests": total_tests, "assigned_files": len(assigned_files),
+                      "total_files": total_files, "batches": len(batches),
+                      "workers": WORKER_LIMIT}), flush=True)
     results = []
-    with ThreadPoolExecutor(max_workers=2) as pool:
+    with ThreadPoolExecutor(max_workers=WORKER_LIMIT) as pool:
         pending = {pool.submit(invoke, report_dir / f"batch-{index:02d}.json", files): (index, files)
-                   for index, files in enumerate(groups)}
+                   for index, files in enumerate(batches)}
         for future in as_completed(pending):
             index, files = pending[future]
             result = future.result()
@@ -140,14 +169,16 @@ def run(report_dir):
                       "process_exit": result["process_exit"], "error": error,
                       "stats": stats}
             results.append(record)
-            print(f"\n--- pytest batch {index + 1}/{len(groups)} ---", flush=True)
+            print(f"\n--- pytest batch {index + 1}/{len(batches)} ---", flush=True)
             print(Path(result["log"]).read_text(encoding="utf-8", errors="replace"), end="", flush=True)
             print(json.dumps(record), flush=True)
-    summary = {"collected": len(inventory), "files": len(by_file), "results": results}
+    summary = {"shard": shard_identity, "collected": assigned_tests, "files": len(assigned_files),
+               "assigned_tests": assigned_tests, "total_tests": total_tests,
+               "assigned_files": len(assigned_files), "total_files": total_files, "results": results}
     with (report_dir / "summary.json").open("x", encoding="utf-8") as stream:
         json.dump(summary, stream, indent=2)
-    success = len(results) == len(groups) and all(result["error"] is None for result in results)
-    print(f"CI inventory: {len(inventory)} tests; "
+    success = len(results) == len(batches) and all(result["error"] is None for result in results)
+    print(f"CI inventory: {assigned_tests}/{total_tests} tests assigned; "
           + ("all batches completed exactly once" if success else "FAILED or incomplete"), flush=True)
     return 0 if success else 1
 
@@ -155,12 +186,18 @@ def run(report_dir):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report-dir", type=Path)
+    parser.add_argument("--shard-index", type=int, help="zero-based shard index")
+    parser.add_argument("--shard-count", type=int, help="number of deterministic file shards")
     parser.add_argument("--child-report", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--collect-only", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("files", nargs="*", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.child_report:
         return child(args.child_report, args.files, args.collect_only)
+    if (args.shard_index is None) != (args.shard_count is None):
+        parser.error("--shard-index and --shard-count must be supplied together")
+    if args.shard_count is not None and (args.shard_count < 1 or args.shard_index < 0 or args.shard_index >= args.shard_count):
+        parser.error("shard count must be positive and index must be in [0, shard-count)")
     if args.files or args.collect_only:
         parser.error("the parent runner always selects the complete suite")
     if args.report_dir:
@@ -169,7 +206,7 @@ def main():
     else:
         report_dir = Path(tempfile.mkdtemp(prefix="showcase-ci-tests-"))
     try:
-        return run(report_dir)
+        return run(report_dir, args.shard_index, args.shard_count)
     except (OSError, ValueError) as exc:
         print(f"CI inventory FAILED: {exc}", file=sys.stderr, flush=True)
         return 1

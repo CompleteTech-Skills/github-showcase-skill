@@ -39,6 +39,10 @@ ordinary local pytest processes at a time. Every child must return successfully
 after pytest cleanup and record every assigned test exactly once. A failed process,
 missing receipt or changed inventory fails the run; tests are not retried or filtered.
 Use `--report-dir NEW_DIRECTORY` to retain collection, logs and per-batch results.
+Optional `--shard-index INDEX --shard-count COUNT` arguments select one zero-based
+shard from a deterministic file-weight partition before batching. The arguments
+must be supplied together, and every shard must contain at least one file. The
+report records the shard identity and assigned versus total inventory counts.
 
 - **Standard data** lives in `references/brand.yaml` and `references/standard/`. Change a rule there, not in code, then regenerate the stdlib lock copy with `python scripts/showcase.py config --write-lock` (the quality gate checks that it is in sync).
 - **Rules a user decision settled** (dark-only art, banner first, the exact footer) change only after the user changes the decision; see [references/decisions.md](references/decisions.md).
