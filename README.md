@@ -124,7 +124,7 @@ Every command runs through `python3 scripts/showcase.py`. All of them are read-o
 | `content social`, `icon`, `links`, `linguist`, `actions`, `images`, `sidebar` | Repository content checks and the social preview upload job |
 | `account-chart capture-query`, `capture`, `render` | One account's repositories, enterprises and organizations as a Mermaid tree, a dark SVG and an HD PNG |
 
-`SKILL.md` documents every option; `references/org.md`, `references/projects.md`, `references/enterprise.md` and `references/content.md` cover the command groups, and `references/account-chart.md` covers the account chart.
+`references/showcase-commands.md` documents every option and `references/showcase-workflow.md` covers extended workflows; `references/org.md`, `references/projects.md`, `references/enterprise.md` and `references/content.md` cover the command groups, and `references/account-chart.md` covers the account chart.
 
 ## Example
 
