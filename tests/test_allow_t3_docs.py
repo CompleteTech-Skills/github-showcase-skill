@@ -1,13 +1,11 @@
-"""Docs for the global `--allow-t3` flag: SKILL.md, CHANGELOG.md and `--help` must describe the same behaviour.
-
-Synthetic checks only: no network, no registry, and no shared package files are touched.
-"""
+"""Check local T3 sign-off docs and the CLI's help and argument refusal behavior."""
 from __future__ import annotations
 
-import os
 import subprocess
 import sys
 from pathlib import Path
+
+from child_environment import child_environment
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKER = "**Co-owner sign-off (`--allow-t3`).**"
@@ -59,10 +57,9 @@ def test_changelog_unreleased_lists_flag():
 # assertions below pass there too; the cross-check against SKILL.md's synopsis is the part that fails
 # on a base that lacks the doc change.
 def test_help_text_matches_docs():
-    env = dict(os.environ, COLUMNS="200")  # keep argparse from wrapping the usage line
     result = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "showcase.py"), "--help"],
-        capture_output=True, encoding="utf-8", env=env,
+        capture_output=True, encoding="utf-8", env=child_environment({"COLUMNS": "200"}),
     )
     assert result.returncode == 0, result.stderr
     assert "--allow-t3" in result.stdout
@@ -98,7 +95,7 @@ def test_skill_documents_default_on_enforcement_path_and_no_opt_out():
     assert "Earlier, opt-in form" not in _read("CHANGELOG.md")
     helptext = " ".join(subprocess.run([sys.executable, str(ROOT / "scripts" / "showcase.py"), "--help"],
                                        capture_output=True, encoding="utf-8",
-                                       env=dict(os.environ, COLUMNS="5000")).stdout.split())
+                                       env=child_environment({"COLUMNS": "5000"})).stdout.split())
     assert "valid sign-off record" in helptext and "decisions/t3-signoffs.yaml" in helptext  # --allow-t3 help names the record
     assert "default off" not in para and "is always named explicitly" not in para, para
     assert "it is never read from a config file or environment." not in para, para
@@ -113,10 +110,10 @@ def test_require_t3_signoff_flag_does_not_exist():
     """The flag never shipped and enforcement is unconditional: it is not a live option in --help, SKILL.md,
     references/t3-signoff.md or CHANGELOG.md, and argparse rejects it (exit 2)."""
     helptext = subprocess.run([sys.executable, str(ROOT / "scripts" / "showcase.py"), "--help"],
-                              capture_output=True, encoding="utf-8").stdout
+                              capture_output=True, encoding="utf-8", env=child_environment()).stdout
     assert "require-t3-signoff" not in helptext
     for name in ("SKILL.md", "references/t3-signoff.md", "CHANGELOG.md"):
         assert "--require-t3-signoff" not in _read(name), name
     r = subprocess.run([sys.executable, str(ROOT / "scripts" / "showcase.py"), "--require-t3-signoff", "--allow-t3", "describe"],
-                       capture_output=True, encoding="utf-8")
+                       capture_output=True, encoding="utf-8", env=child_environment())
     assert r.returncode == 2 and "unrecognized arguments: --require-t3-signoff" in r.stderr, r.stderr

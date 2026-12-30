@@ -1,7 +1,6 @@
 """Registry-free org checks use only synthetic local captures."""
 import copy
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -9,6 +8,7 @@ import sys
 import pytest
 
 from conftest import ROOT
+from child_environment import child_environment
 from ctshowcase import org as O
 from ctshowcase.config import Brand
 from ctshowcase.resolver import Resolver
@@ -17,7 +17,7 @@ ORG = "Northwind-Trading-Co"
 
 
 def cli(tmp_path, *args):
-    env = dict(os.environ, SHOWCASE_ESTATE_ROOT=str(tmp_path), PYTHONIOENCODING="utf-8")
+    env = child_environment(overrides={"SHOWCASE_ESTATE_ROOT": str(tmp_path), "PYTHONIOENCODING": "utf-8"})
     # An empty SHOWCASE_ESTATE_ROOT does not disable fallback discovery. Restrict the child to
     # the explicit synthetic root so tests cannot inspect a developer's sibling estate bundle.
     bootstrap = """import runpy, sys

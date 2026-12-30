@@ -377,6 +377,49 @@ def test_validation_discovery_keeps_workflow_names_as_strings(tmp_path):
     ]
 
 
+def test_workflow_preflight_accepts_data_only_yaml_and_skips_unsupported_values(tmp_path, monkeypatch):
+    workflows = tmp_path / ".github/workflows"
+    workflows.mkdir(parents=True)
+    (workflows / "ordinary.yml").write_text("""name: 2026-02-30
+on:
+  push:
+  workflow_dispatch: {inputs: {dry-run: {default: 'false'}}}
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps: &checks
+      - run: |-
+          python -m pytest -q
+          npm ci
+          npm test
+          npm run deploy
+      - run: 'ruff check .'
+  alias:
+    steps: *checks
+""", encoding="utf-8")
+    # Unknown tags and malformed values are ignored as data; the valid sibling
+    # workflow must still be discovered. No command discovered here is run.
+    (workflows / "tagged.yml").write_text(
+        "jobs: {bad: {steps: [{run: !custom 'make verify'}]}}\n", encoding="utf-8")
+    (workflows / "invalid.yml").write_text("""jobs:
+  scalar-steps: {steps: 'python -m pytest'}
+  scalar-job: 12
+  bad-step: {steps: [42, 'python -m pytest', {run: 7}]}
+""", encoding="utf-8")
+    monkeypatch.setattr("ctshowcase.formatting.subprocess.run",
+                        lambda *a, **k: pytest.fail("workflow validator was executed"))
+
+    validators = discover(tmp_path)["validators"]
+    assert validators == [
+        {"source": ".github/workflows", "command": "python -m pytest -q", "status": "not run"},
+        {"source": ".github/workflows", "command": "npm test", "status": "not run"},
+        {"source": ".github/workflows", "command": "ruff check .", "status": "not run"},
+        {"source": ".github/workflows", "command": "python -m pytest -q", "status": "not run"},
+        {"source": ".github/workflows", "command": "npm test", "status": "not run"},
+        {"source": ".github/workflows", "command": "ruff check .", "status": "not run"},
+    ]
+
+
 @pytest.mark.parametrize("bom", ["", "\ufeff"])
 def test_markdown_wrapper_protects_live_alerts_and_leaves_fenced_examples(tmp_path, bom):
     import shutil

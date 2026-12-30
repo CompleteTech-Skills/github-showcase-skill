@@ -416,7 +416,45 @@ def discover(repo_dir: Path | None) -> dict:
         import yaml
 
         try:
-            data = _mapping(yaml.load(_read(root, path), Loader=yaml.BaseLoader))
+            document = yaml.compose(_read(root, path), Loader=yaml.BaseLoader)
+            active_nodes = set()
+            remaining_nodes = [10000]
+
+            def plain_data(node, depth=0):
+                """Convert only bounded YAML containers and text scalars, never objects."""
+                if node is None:
+                    return None
+                remaining_nodes[0] -= 1
+                if remaining_nodes[0] < 0 or depth > 100:
+                    raise ValueError("workflow YAML is too complex")
+                identity = id(node)
+                if identity in active_nodes:
+                    raise ValueError("recursive workflow YAML alias")
+                active_nodes.add(identity)
+                try:
+                    if isinstance(node, yaml.ScalarNode):
+                        if node.tag not in {
+                            "tag:yaml.org,2002:str", "tag:yaml.org,2002:null",
+                            "tag:yaml.org,2002:bool", "tag:yaml.org,2002:int",
+                            "tag:yaml.org,2002:float", "tag:yaml.org,2002:timestamp",
+                            "tag:yaml.org,2002:binary",
+                        }:
+                            raise ValueError("unsupported workflow YAML tag")
+                        return node.value
+                    if isinstance(node, yaml.SequenceNode) and node.tag == "tag:yaml.org,2002:seq":
+                        return [plain_data(item, depth + 1) for item in node.value]
+                    if isinstance(node, yaml.MappingNode) and node.tag == "tag:yaml.org,2002:map":
+                        result = {}
+                        for key, value in node.value:
+                            if not isinstance(key, yaml.ScalarNode):
+                                raise ValueError("non-text workflow YAML key")
+                            result[plain_data(key, depth + 1)] = plain_data(value, depth + 1)
+                        return result
+                    raise ValueError("unsupported workflow YAML node")
+                finally:
+                    active_nodes.remove(identity)
+
+            data = _mapping(plain_data(document))
         except (yaml.YAMLError, ValueError, RecursionError):
             continue
         for details in _mapping(data.get("jobs")).values():
