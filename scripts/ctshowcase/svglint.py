@@ -44,8 +44,11 @@ def lint_bytes(kind: str, raw: bytes, name: str = "<svg>") -> dict:
     if raw.startswith(b"\xef\xbb\xbf"):
         fails.append("S01 BOM present")
     if len(raw) > hard:
+        # The hard budget is a parser boundary as well as a lint rule. Do not
+        # decode or hand oversized input to Expat.
         fails.append(f"S10 size {len(raw)} > {hard}")
-    elif len(raw) > target:
+        return dict(file=name, result="FAIL", fails=sorted(set(fails)), warns=[], bytes=len(raw), animated=False)
+    if len(raw) > target:
         warns.append(f"S10 size {len(raw)} > target {target}")
     try:
         src = raw.decode("utf-8")
@@ -54,9 +57,16 @@ def lint_bytes(kind: str, raw: bytes, name: str = "<svg>") -> dict:
     for c in re.findall(r"<!--(.*?)-->", src, re.S):
         if "--" in c:
             fails.append("S03 '--' inside comment")
+    class SafeSVG(ET.TreeBuilder):
+        def pi(self, target, text):
+            raise ValueError("SVG processing instructions are not allowed")
+
+        def doctype(self, name, pubid, system):
+            raise ValueError("SVG document types are not allowed")
+
     try:
-        root = ET.fromstring(raw)
-    except ET.ParseError as e:
+        root = ET.fromstring(raw, parser=ET.XMLParser(target=SafeSVG()))
+    except (ET.ParseError, ValueError) as e:
         return dict(file=name, result="FAIL", fails=sorted(set(fails + [f"S01 not well-formed: {e}"])), warns=warns,
                     bytes=len(raw), animated=False)
     if not _viewbox_ok(kind, root.get("viewBox")):
