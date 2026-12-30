@@ -78,22 +78,24 @@ Starred values are approximate until the estate planner re-measures them and pub
 
 ### Command
 
-The prompt comes from `content icon prompt` (written with `--out`, for example `art/prompts/ORG/REPO/icon.md`); give it to Codex non-interactively:
+Optional external generation requires the user's explicit authorization before invocation. From a trusted working directory inside the repository, generate the prompt with `content icon prompt` (written with `--out`, for example `art/prompts/ORG/REPO/icon.md`). Read and review the complete Markdown, including every README-derived field, and make sure it contains only public facts before invocation. If it is not public-only, edit the prompt or hold the task. Then pass that reviewed prompt through standard input:
 
 ```bash
-codex exec --skip-git-repo-check --json "$(cat art/prompts/ORG/REPO/icon.md)" > run.jsonl
+scratch=$(mktemp -d)
+codex exec --json - < art/prompts/ORG/REPO/icon.md > "$scratch/run.jsonl"
 ```
 
 - `exec` runs one non-interactive turn.
-- `--skip-git-repo-check` lets it run from a scratch directory.
-- `--json` prints one JSON event per line, so the run output can be parsed (the image path is read from it, see below).
+- Run from a trusted working directory in the repository with normal repository checks; do not bypass the repository check or run Codex from scratch.
+- The invocation is permitted only after explicit authorization and review of the exact public-only prompt that will be sent.
+- `--json` prints one JSON event per line. Keep `run.jsonl` private in scratch; it may contain internal run details and is not publishable asset metadata.
 - `--sandbox MODE` selects the sandbox policy for model-generated shell commands.
 - `--output-last-message FILE` also writes the final message to FILE.
 - A prompt of `-` is read from standard input.
 - Each invocation runs one single-image prompt (`content icon prompt` asks for one image) and fills at most one candidate slot, but its output may report more than one path (for example an unreadable sandbox copy and a readable `generated_images` file). The candidate for the slot is the first readable path the run reported, see item 5 below.
 - `codex exec --help` and CLI help only document flags; they do not prove that an image is generated. Only a returned readable image path proves a generation.
 
-Use the same model and version for a whole family run (pipeline rule 4). Record the tool, model id and version in `PROMPTS.md` exactly as the run reports them; if the run does not expose a model id, write `not exposed` in the `TOOL / MODEL ID AND VERSION` field. Never invent a model id. Flag names follow codex-cli 0.166.0 at the time of writing; if one is rejected, run `codex exec --help` and change nothing else in the recipe.
+Use the same model and version for a whole family run (pipeline rule 4). Keep internal run provenance, including the Codex session id, returned paths and raw JSON events, in private scratch only. Publishable asset metadata in `PROMPTS.md` contains the reviewed public prompt and the tool, model id and version exactly as the run reports them; if the run does not expose a model id, write `not exposed` in the `TOOL / MODEL ID AND VERSION` field. Never invent a model id or put internal session details or local paths in publishable metadata. Flag names follow codex-cli 0.166.0 at the time of writing; if one is rejected, run `codex exec --help` and change nothing else in the recipe.
 
 This recipe does not rely on a documented image path: OpenAI documentation covers non-interactive `codex exec` and its JSON events, not where generated images are stored, so always use the exact path returned by the run output.
 
@@ -102,7 +104,7 @@ This recipe does not rely on a documented image path: OpenAI documentation cover
 1. After the run, search the `run.jsonl` events (or the final message) for the image file path Codex reports for the generated image, and use exactly that path (see item 5).
 2. Never pick the newest file in the generated-images folder. Parallel sessions write into the same place, so the newest file can belong to another run and the wrong image gets normalized.
 3. If the run output names no readable image path, treat the attempt as an empty run (see Retry and attempt limits). Do not fall back to the newest file or to a directory listing.
-4. Copy the chosen image to scratch (see Sandbox (d)) and pass that copy to content icon normalize --in PATH, not the generated_images path. In the `PROMPTS.md` provenance block, record the Codex session id and only the image file name, or the path written relative to `$CODEX_HOME` (for example `$CODEX_HOME/generated_images/<file>`), in the prose beside the record. Never record the absolute path: it contains the local user name. The Provenance record fenced template itself does not change.
+4. Copy the chosen image to scratch (see Sandbox (d)) and pass that copy to content icon normalize --in PATH, not the generated_images path. Keep the Codex session id and returned image path only in private internal run provenance in scratch. Never record an absolute local path. The publishable Provenance record fenced template itself does not change.
 5. Each invocation asks for ONE image and fills ONE slot, but its output may report more than one path (for example an unreadable sandbox copy and a readable `generated_images` file). Use only paths reported by that same invocation, never a directory listing or the newest file. Select the first readable path in the order the run reported them: that single path is the candidate for the slot (one accepted candidate per slot, even when several paths are reported), and the remaining reported paths are ignored. A run that reports no readable path is an empty run: either it reports no path, or every reported path is unreadable (unreadable-only output). An unreadable path fills no slot and does not stop the run from using another readable path it reported. Parallel sessions write into the same place, so do not run candidates for several repositories in the same working directory at once unless you can tell their outputs apart.
 
 ### Retry and attempt limits
