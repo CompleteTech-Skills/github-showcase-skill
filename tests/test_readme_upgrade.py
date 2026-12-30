@@ -10,11 +10,11 @@ from ctshowcase.context import RepoContext
 from ctshowcase.meta import load_file
 from conftest import FIX, ROOT, run_cli
 
-READMES = sorted((ROOT / "tests" / "fixtures" / "readmes").glob("*.md"))
+READMES = sorted((ROOT / "tests" / "fixtures" / "readmes").glob("*.txt"))
 
 
 def ctx_for(brand, name, tmp_path, skill=False):
-    shutil.copy(ROOT / "tests" / "fixtures" / "readmes" / f"{name}.md", tmp_path / "README.md")
+    shutil.copy(ROOT / "tests" / "fixtures" / "readmes" / f"{name}.txt", tmp_path / "README.md")
     if skill:
         (tmp_path / "SKILL.md").write_text("---\nname: x\n---\n", encoding="utf-8")
     return RepoContext(brand, load_file(FIX / f"{name}.json"), tmp_path)
@@ -117,7 +117,7 @@ def test_g_h_and_bootstrap(brand, tmp_path, make_ctx):
     # the template's README: the sibling template/ in the hand-off bundle, else the vendored copy in tests/fixtures
     tmpl = ROOT.parent / "template" / "README.md"
     if not tmpl.is_file():
-        tmpl = ROOT / "tests" / "fixtures" / "template-README.md"
+        tmpl = ROOT / "tests" / "fixtures" / "template-README.txt"
     text = tmpl.read_text(encoding="utf-8")
     (tmp_path / "pyproject.toml").write_text("[project]\nname='a'\nrequires-python='>=3.10'\n[project.scripts]\na='a:main'\n", encoding="utf-8")
     ctx = make_ctx(repo_dir=tmp_path, repo="support-triage-agent", description="Run the triage agent for teams.")
@@ -129,7 +129,7 @@ def test_g_h_and_bootstrap(brand, tmp_path, make_ctx):
 
 
 def test_cli_dry_run_and_write(tmp_path):
-    shutil.copy(ROOT / "tests" / "fixtures" / "readmes" / "CompleteTech-LLC__LoL_OBS_Overlay.md", tmp_path / "README.md")
+    shutil.copy(ROOT / "tests" / "fixtures" / "readmes" / "CompleteTech-LLC__LoL_OBS_Overlay.txt", tmp_path / "README.md")
     meta = FIX / "CompleteTech-LLC__LoL_OBS_Overlay.json"
     p = run_cli("--meta", meta, "--repo-dir", tmp_path, "readme")
     assert p.returncode == 0 and json.loads(p.stdout)["diff"].startswith("--- a/README.md")
@@ -183,12 +183,12 @@ def test_template_bootstrap_b9(tmp_path):
 
 
 def test_template_fixture_footer_migrates_legacy_urls(brand, tmp_path):
-    """tests/fixtures/template-README.md deliberately keeps the former CompleteTech-LLC/.github/main/brand/ footer
+    """tests/fixtures/template-README.txt deliberately keeps the former CompleteTech-LLC/.github/main/brand/ footer
     URLs (lines 77-78): it is the legacy-migration input for issue 47, so its bytes must not be regenerated."""
     from conftest import meta_dict
     from ctshowcase.meta import normalize
     legacy = "https://raw.githubusercontent.com/CompleteTech-LLC/.github/main/brand/"
-    before = (ROOT / "tests" / "fixtures" / "template-README.md").read_text(encoding="utf-8")
+    before = (ROOT / "tests" / "fixtures" / "template-README.txt").read_text(encoding="utf-8")
     assert legacy + "logo.png" in before and legacy + "logo-dark.png" in before
     ctx = RepoContext(brand, normalize(meta_dict()), tmp_path)
     after, removed = readme.upgrade(ctx, before)

@@ -171,7 +171,7 @@ def _tagline_body(text: str) -> str:
 def _bootstrapped_once(make_ctx, tmp_path, **kw):
     """The template fixture after its first bootstrap in a repository named new-thing (H1 "# New Thing")."""
     from conftest import ROOT
-    text = (ROOT / "tests" / "fixtures" / "template-README.md").read_text(encoding="utf-8")
+    text = (ROOT / "tests" / "fixtures" / "template-README.txt").read_text(encoding="utf-8")
     ctx = make_ctx(tmp_path, repo="new-thing", description="", **kw)
     out = R.bootstrap(ctx, text)
     assert "# New Thing" in out and R.bootstrap_state(out) == "pristine"
@@ -189,7 +189,7 @@ def test_bootstrap_keeps_a_tagline_the_owner_wrote(make_ctx, tmp_path):
 
 def test_bootstrap_drops_the_inherited_template_tagline(make_ctx, tmp_path):
     from conftest import ROOT
-    text = (ROOT / "tests" / "fixtures" / "template-README.md").read_text(encoding="utf-8")
+    text = (ROOT / "tests" / "fixtures" / "template-README.txt").read_text(encoding="utf-8")
     ctx = make_ctx(tmp_path, repo="new-thing", description="", template_taglines=[TEMPLATE_TAGLINE])
     assert _tagline_body(R.bootstrap(ctx, text)) == ""
     unknown = make_ctx(tmp_path, repo="new-thing", description="")
@@ -212,7 +212,7 @@ def test_cli_bootstrap_then_header_keeps_the_authored_tagline(tmp_path):
     from conftest import ROOT, meta_dict, run_cli
     repo = tmp_path / "repo"
     repo.mkdir()
-    (repo / "README.md").write_text((ROOT / "tests" / "fixtures" / "template-README.md").read_text(encoding="utf-8"),
+    (repo / "README.md").write_text((ROOT / "tests" / "fixtures" / "template-README.txt").read_text(encoding="utf-8"),
                                     encoding="utf-8")
     meta = tmp_path / "meta.json"
     meta.write_text(json.dumps(meta_dict(repo="new-thing", description="", language=None,
@@ -396,7 +396,7 @@ def test_upgrade_leaves_other_unmarked_taglines_as_authored_text(make_ctx, tmp_p
 def test_upgrade_keeps_an_owner_bold_line_in_a_pristine_copy(make_ctx, tmp_path):
     # the template keeps its tagline inside the block, so a bare bold line under the header is never inherited:
     # the pristine-body fallback must not erase it when the template's taglines are unknown
-    tpl = (Path(__file__).parent / "fixtures" / "template-README.md").read_text(encoding="utf-8")
+    tpl = (Path(__file__).parent / "fixtures" / "template-README.txt").read_text(encoding="utf-8")
     once = R.bootstrap(make_ctx(tmp_path, repo="new-thing", description=""), tpl)
     assert R.bootstrap_state(once) == "pristine"
     own = "**My tool routes tickets.**"

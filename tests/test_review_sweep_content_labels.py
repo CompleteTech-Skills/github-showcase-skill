@@ -243,7 +243,7 @@ def test_shield_keeps_the_existing_escapes():
 
 # ------------------------------------------------------------------------------------------ README: one footer
 def test_upgrade_replaces_an_old_footer_instead_of_adding_a_second(brand, fixture_meta, tmp_path):
-    src = (ROOT / "tests/fixtures/readmes/CompleTetech-Security__php2shell-check.md").read_text(encoding="utf-8")
+    src = (ROOT / "tests/fixtures/readmes/CompleTetech-Security__php2shell-check.txt").read_text(encoding="utf-8")
     ctx = RepoContext(brand, normalize(fixture_meta("CompleTetech-Security__php2shell-check")), None)
     out, removed = readme.upgrade(ctx, src)
     assert out.count("Built by") == 1 and credit_then_footer(out)

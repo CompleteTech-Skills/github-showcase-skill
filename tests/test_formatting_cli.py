@@ -165,7 +165,7 @@ def test_bootstrap_formats_generated_content_and_reseals_on_retry(tmp_path, monk
 
     repo, meta = target(tmp_path)
     readme = repo / "README.md"
-    original = (ROOT / "tests/fixtures/template-README.md").read_bytes()
+    original = (ROOT / "tests/fixtures/template-README.txt").read_bytes()
     readme.write_bytes(original)
     guide = repo / "CONTRIBUTING.md"
     guide.write_text("See https://github.com/CompleteTech-LLC/.github/blob/main/CONTRIBUTING.md for details.\n",
@@ -261,7 +261,7 @@ def test_card_png_cannot_overwrite_other_outputs(tmp_path, monkeypatch, alias):
 def test_readme_writes_refuse_aliases_to_contributing(tmp_path, link):
     repo, meta = target(tmp_path)
     readme = repo / "README.md"
-    original = (ROOT / "tests/fixtures/template-README.md").read_bytes()
+    original = (ROOT / "tests/fixtures/template-README.txt").read_bytes()
     original += b"\nSee https://github.com/CompleteTech-LLC/.github/blob/main/CONTRIBUTING.md for details.\n"
     readme.write_bytes(original)
     contrib = repo / "CONTRIBUTING.md"
