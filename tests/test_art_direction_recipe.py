@@ -130,12 +130,40 @@ def test_recipe_has_codex_exec_command():
     section = _recipe(_text())
     assert "codex exec" in section
     assert "--json" in section
-    assert "--skip-git-repo-check" in section
+    assert "--skip-git-repo-check" not in section
     fence = re.search(r"```bash\n(.*?)```", section, re.S)
     assert fence, "command must sit in a ```bash fence"
-    assert "codex exec" in fence.group(1)
-    assert "--json" in fence.group(1)
-    assert "--skip-git-repo-check" in fence.group(1)
+    command = fence.group(1)
+    assert "codex exec" in command
+    assert "--json" in command
+    assert "-" in command, "reviewed prompt must be passed through standard input"
+    assert "< art/prompts/ORG/REPO/icon.md" in command, "reviewed prompt must be stdin"
+    assert "scratch" in command.lower(), "JSON output must be redirected to scratch"
+
+
+def test_recipe_requires_authorization_and_prompt_review_before_invocation():
+    lowered = _recipe(_text()).lower()
+    assert "explicit authorization" in lowered
+    assert "optional external generation" in lowered
+    assert "review" in lowered
+    assert "complete generated markdown" in lowered
+    assert "before invoking" in lowered or "before invocation" in lowered
+    assert "public-only" in lowered
+
+
+def test_recipe_runs_from_trusted_working_directory_with_normal_checks():
+    lowered = _recipe(_text()).lower()
+    assert "trusted working directory" in lowered
+    assert "normal repository checks" in lowered
+    assert "skip-git-repo-check" not in lowered
+
+
+def test_recipe_keeps_json_private_and_separates_run_provenance():
+    lowered = _recipe(_text()).lower()
+    assert "json" in lowered and "scratch" in lowered
+    assert "private" in lowered
+    assert "internal run provenance" in lowered
+    assert "publishable asset metadata" in lowered
 
 
 def test_recipe_reads_path_from_run_output_not_newest():
@@ -169,11 +197,14 @@ def test_recipe_prompt_path_is_a_placeholder_token():
     assert PROMPT_TOKEN in _recipe(_text())
 
 
+SYNTHETIC_MACOS_HOME = "/" + "Users" + "/synthetic-user/icon.md"
+
+
 @pytest.mark.parametrize("bad", [
     "/tmp/private/icon.md",
     "/var/folders/x/icon.md",
     "/home/user/icon.md",
-    "/Users/user/icon.md",
+    SYNTHETIC_MACOS_HOME,
     "~/art/icon.md",
     "C:\\private\\icon.md",
     "C:/private/icon.md",
@@ -256,15 +287,12 @@ def test_recipe_privacy_and_sandbox_headings():
 
 
 def test_recipe_provenance_never_records_absolute_path():
-    # The generated-images folder is inside $CODEX_HOME (the user's home), so the
-    # absolute path holds the local user name. Provenance records the file name or a
-    # $CODEX_HOME-relative path only.
+    # Internal run details stay private; publishable metadata must not contain local paths.
     section = _recipe(_text())
     step = next(ln for ln in section.splitlines() if ln.startswith("4. "))
-    assert "$CODEX_HOME" in step
-    assert "file name" in step
-    assert "never record the absolute path" in step.lower()
-    assert "record the codex session id and the path" not in step.lower()
+    assert "private internal run provenance in scratch" in step.lower()
+    assert "never record an absolute local path" in step.lower()
+    assert "record the codex session id" not in step.lower()
 
 
 def test_recipe_attempt_cap_is_per_slot():
@@ -289,8 +317,9 @@ def test_recipe_labels_sandbox_facts_as_observed_and_uses_exact_returned_path():
     assert "does not rely on a documented image path" in lowered
     assert "codex-cli 0.166.0" in lowered
     assert "at the time of writing" in lowered
-    for flag in ("--skip-git-repo-check", "--json", "--sandbox", "--output-last-message"):
+    for flag in ("--json", "--sandbox", "--output-last-message"):
         assert flag in lowered, flag
+    assert "--skip-git-repo-check" not in lowered
     assert "never invent a model id" in lowered
     assert "not exposed" in lowered
 
