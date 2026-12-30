@@ -19,10 +19,12 @@ import bisect
 import difflib
 import hashlib
 import html
+import ipaddress
 import io
 import json
 import re
 import shutil
+import socket
 import subprocess
 import tempfile
 import time
@@ -487,6 +489,7 @@ def extract_links(text: str) -> list[dict]:
 # =====================================================================================================
 # links (CQ-04)
 # =====================================================================================================
+# B104's 0.0.0.0 literal is a destination exclusion: it is never contacted.
 LINK_ALLOW_HOSTS = ("localhost", "127.0.0.1", "0.0.0.0", "::1", "example.com", "example.org", "example.net")
 LINK_ALLOW_SUFFIX = (".home.complete.tech", ".example.com", ".localhost")
 GITHUB_ROUTES = {"issues", "pulls", "pull", "actions", "wiki", "releases", "discussions", "security", "blob", "tree",
@@ -499,7 +502,68 @@ OK_STATUS, BROKEN = "ok", "broken"
 
 
 def _private_host(host: str) -> bool:
-    return bool(re.match(r"^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)", host or ""))
+    try:
+        return not ipaddress.ip_address(host).is_global
+    except ValueError:
+        return bool(re.match(r"^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)", host or ""))
+
+
+def _destination_policy(url: str, resolve=socket.getaddrinfo) -> str | None:
+    """Return a structured rejection reason before an outbound HTTP request."""
+    try:
+        u = urllib.parse.urlsplit(url)
+        host = u.hostname
+        port = u.port
+    except (ValueError, UnicodeError):
+        return "invalid-url"
+    if u.scheme.lower() not in ("http", "https"):
+        return "scheme"
+    if not host:
+        return "hostname"
+    if u.username is not None or u.password is not None:
+        return "credentials"
+    if port is not None and not 1 <= port <= 65535:
+        return "port"
+    host = host.rstrip(".").lower()
+    try:
+        ipaddress.ip_address(host)
+        is_ip = True
+    except ValueError:
+        is_ip = False
+    if not is_ip and (len(host) > 253 or not all(
+            re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label) for label in host.split("."))):
+        return "hostname"
+    if host in LINK_ALLOW_HOSTS or host.endswith(LINK_ALLOW_SUFFIX) or _private_host(host):
+        return "allowlisted-host"
+    try:
+        records = resolve(host, port or (443 if u.scheme.lower() == "https" else 80), type=socket.SOCK_STREAM)
+    except (OSError, socket.gaierror):
+        return "dns"
+    if not records:
+        return "dns"
+    for record in records:
+        try:
+            if not ipaddress.ip_address(record[4][0]).is_global:
+                return "private-address"
+        except (ValueError, IndexError, TypeError):
+            return "invalid-address"
+    return None
+
+
+class _SafeRedirect(urllib.request.HTTPRedirectHandler):
+    def __init__(self, resolve=socket.getaddrinfo):
+        super().__init__()
+        self.resolve = resolve
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        reason = _destination_policy(newurl, self.resolve)
+        if reason:
+            raise _RejectedDestination(reason)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+class _RejectedDestination(Exception):
+    pass
 
 
 class Fetcher:
@@ -508,10 +572,12 @@ class Fetcher:
     `ttl_days`; nothing else persists. `opener(url, method) -> (status|None, final_url, error|None)` is injectable."""
 
     def __init__(self, cache_path=None, ttl_days: float = 7, delay: float = 1.0, timeout: float = 20,
-                 max_requests: int = 300, opener=None, gh=None, sleep=time.sleep, clock=time.time):
+                 max_requests: int = 300, opener=None, gh=None, sleep=time.sleep, clock=time.time,
+                 resolve=socket.getaddrinfo):
         self.cache_path = Path(cache_path) if cache_path else None
         self.ttl, self.delay, self.timeout, self.left = ttl_days * 86400, delay, timeout, max_requests
         self.opener, self.gh, self.sleep, self.clock = opener or self._open, gh or _gh_full_name, sleep, clock
+        self.resolve = resolve
         self.cache: dict = {}
         self._last: dict[str, float] = {}
         self.requests = 0
@@ -522,14 +588,20 @@ class Fetcher:
                 self.cache = {}
 
     def _open(self, url: str, method: str):
+        rejected = _destination_policy(url, self.resolve)
+        if rejected:
+            return None, url, "destination:" + rejected
         req = urllib.request.Request(url, method=method, headers={"User-Agent": "Mozilla/5.0", "Accept": "*/*"})
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+            opener = urllib.request.build_opener(_SafeRedirect(self.resolve))
+            with opener.open(req, timeout=self.timeout) as r:
                 if method == "GET":
                     r.read(1024)
                 return r.status, r.geturl(), None
         except urllib.error.HTTPError as e:
             return e.code, url, None
+        except _RejectedDestination as e:
+            return None, url, "destination:" + str(e)
         except urllib.error.URLError as e:
             reason = str(e.reason)
             return None, url, ("dns" if "Name or service" in reason or "nodename" in reason or "getaddrinfo" in reason
@@ -555,6 +627,10 @@ class Fetcher:
         hit = self._fresh(url)
         if hit:
             return hit
+        rejected = _destination_policy(url, self.resolve)
+        if rejected:
+            return {"status": None, "final": url, "error": "destination:" + rejected, "cached": False,
+                    "rejected": True}
         if self.left <= 0:
             return {"status": None, "error": "budget", "cached": False}
         host = urllib.parse.urlsplit(url).hostname or ""
@@ -562,10 +638,23 @@ class Fetcher:
         self.left -= 1
         self.requests += 1
         status, final, err = self.opener(url, "HEAD")
-        if status in (400, 403, 405, 406, 429, 500, 501, 503) or (status is None and err not in ("dns",)):
+        rejected_final = _destination_policy(final, self.resolve) if final else None
+        if rejected_final:
+            res = {"status": None, "final": final, "error": "destination:" + rejected_final,
+                   "t": self.clock(), "rejected": True}
+            self.cache[url] = res
+            return dict(res, cached=False)
+        if status in (400, 403, 405, 406, 429, 500, 501, 503) or (status is None and err not in ("dns",) and
+                                                                  not str(err or "").startswith("destination:")):
             self._pace(host)
             self.requests += 1
             status, final, err = self.opener(url, "GET")
+        rejected_final = _destination_policy(final, self.resolve) if final else None
+        if rejected_final:
+            res = {"status": None, "final": final, "error": "destination:" + rejected_final,
+                   "t": self.clock(), "rejected": True}
+            self.cache[url] = res
+            return dict(res, cached=False)
         res = {"status": status, "final": final, "error": err, "t": self.clock()}
         self.cache[url] = res
         return dict(res, cached=False)
@@ -1700,6 +1789,9 @@ def images_report(tree: Tree, files: list[str], *, new_paths: set[str] | None = 
         for r in remote:
             res = fetcher.check(r["target"] if not r["target"].startswith("//") else "https:" + r["target"])
             r["http"] = res.get("status")
+            if res.get("rejected"):
+                r["rejected"] = True
+                r["error"] = res.get("error")
     fails = [r for r in rows if any(f.startswith("fail:") for f in r.get("flags", []))] + \
         [r for r in rows if r.get("status") == "missing"]
     warns = [r for r in rows if any(f.startswith("warn:") for f in r.get("flags", []))]
