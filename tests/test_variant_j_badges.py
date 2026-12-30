@@ -240,7 +240,7 @@ def profile_cli(ctx, tmp_path, *args, expected_code=0):
 @pytest.mark.parametrize("owned_tagline", [False, True], ids=["legacy-tagline", "generated-tagline"])
 def test_real_template_bootstrap_replaces_inherited_badge(make_ctx, tmp_path, owned_tagline):
     ctx = profile_context(make_ctx, tmp_path)
-    text = (ROOT / "tests/fixtures/template-README.md").read_text(encoding="utf-8")
+    text = (ROOT / "tests/fixtures/template-README.txt").read_text(encoding="utf-8")
     tagline = next(m for m in readme.find_blocks(readme.MARK, text) if m.group(1) == "tagline")
     inherited = tagline.group(2)
     if owned_tagline:
@@ -422,7 +422,7 @@ def test_cli_unknown_license_does_not_erase_authored_badge(make_ctx, tmp_path, l
 @pytest.mark.parametrize("custom", [False, True])
 def test_template_badges_across_body_states_and_cli_modes(make_ctx, tmp_path, state, mode, custom):
     ctx = profile_context(make_ctx, tmp_path)
-    text = (ROOT / "tests/fixtures/template-README.md").read_text(encoding="utf-8")
+    text = (ROOT / "tests/fixtures/template-README.txt").read_text(encoding="utf-8")
     authored = ('<img src="https://img.shields.io/badge/type-community-005ADD" alt="Community">\n'
                 '<img src="https://img.shields.io/badge/license-MIT-64748B" alt="MIT">')
     if custom:
