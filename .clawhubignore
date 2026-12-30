@@ -24,9 +24,11 @@ __pycache__/
 
 .venv/
 venv/
+# Local environment directories can contain machine-specific settings and credentials.
 env/
 ENV/
 
+# Environment files and secret/local override configs may hold credentials or private values.
 .env
 .env.*
 secrets.json
