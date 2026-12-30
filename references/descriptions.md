@@ -1,6 +1,6 @@
 # Description formula
 
-The GitHub description (About box) of every in-scope repository. `showcase.py describe` runs every check below and answers `keep`, `edit` or `needs-writer`; it never composes a new sentence. The machine-readable rules are in `references/standard/descriptions.yaml`.
+The GitHub description (About box) of every in-scope repository. `showcase.py describe` runs every check below and answers `keep`, `edit` or `needs-writer`; it never composes a new sentence. The machine-readable rules are in `references/standard/descriptions.yaml`. The command proposes an About-field change only: it does not edit the README or write to GitHub. Its proposal helper's text is the candidate description; the CLI reports the original description separately from the proposed replacement.
 
 ## Checks (MUST)
 
@@ -17,7 +17,7 @@ The GitHub description (About box) of every in-scope repository. `showcase.py de
 | V1 | Voice by type. `agent-skills`, `cli`, `library`, `api`, `mcp-server`, `bot`, `discord-bot`, `plugin`, `chrome-extension`, `security-check`, `template`, `infrastructure`, `hardware`, `documentation` and `workspace` start with one of the verbs below. `website` starts `Source for `. `game` starts `PRODUCT: play `. `fork` starts `Fork of `. Repositories about to be archived and `backup` start `Archived: `. All other types start with a word that is neither one of those verbs nor A, An, The, This. |
 | P1 | The `PRODUCT: ` prefix (PRODUCT = the README H1) is used only for type `game` and for T3 Pick-Your-AI repositories. |
 | B1 | Contains `CompleteTech LLC` if and only if `BRAND_ASSETS.md` exists at the repository root. Never a `(CompleteTech LLC skill)` suffix. |
-| X1 | No disclaimer. Third-party disclaimers go only in the README, and only for the repositories that need one. |
+| X1 | The GitHub About description contains no disclaimer. Any required third-party disclaimer belongs in the README, only for repositories that need one, in the applicable README section specified by [readme-variants.md](readme-variants.md). Removing a disclaimer from an About proposal does not remove or change the README notice. |
 
 **V1 verbs:** Generate, Create, Draft, Check, Track, Compile, Serve, Coordinate, Build, Run, Convert, Extract, Monitor, Scan, Sync, Manage, Render, Automate, Analyze, Collect, Deploy, Export, Index, Map, Search, Test, Validate, Visualize, Control, Read, Record.
 
