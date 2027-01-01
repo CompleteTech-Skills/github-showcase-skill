@@ -12,7 +12,7 @@ This is a `catalog-renderer` in the CompleteTech Skills family. Its install/acti
 
 ## 2. Get a full checkout and prepare Python
 
-Python 3.12 is the shared CI baseline. Git is needed only for cloning. The full GitHub checkout includes the brand files and the OFL fonts the generators need; the text-only ClawHub bundle omits them (see [CLAW_HUB_PUBLISHING.md](CLAW_HUB_PUBLISHING.md)).
+Python 3.12 is the shared CI baseline. Use Git for cloning and for the optional checkout checks below. The full GitHub checkout includes the brand files and the OFL fonts the generators need; the text-only ClawHub bundle omits them (see [CLAW_HUB_PUBLISHING.md](CLAW_HUB_PUBLISHING.md)).
 
 ```bash
 git clone https://github.com/CompleteTech-Skills/github-showcase-skill.git github-showcase-skill
@@ -49,6 +49,30 @@ python scripts/showcase.py contact-sheet output/onboarding-banner.png --mode sta
 `describe` and `topics` print JSON verdicts and proposals; nothing is written to GitHub. The banner and card are rendered from the fixture's description and topics. The synthetic checkout has no `assets/icon.png`, so the banner falls back to the brand logo and logs `needs-input:repo-icon`; that log is expected. Pass `--no-repo-dir` instead of `--repo-dir` to render from the metadata alone.
 
 The `org`, `project`, `enterprise` and `content` command groups print plans and `scripts/writer.py` jobs instead of art. Try them offline on the synthetic estate: `SHOWCASE_ESTATE_ROOT=examples/estate python scripts/showcase.py org profile Northwind-Trading-Co --meta-dir examples/estate/meta`, then `python scripts/showcase.py --meta $M --repo-dir $D content links`. [examples/README.md](examples/README.md) lists a first command for every group.
+
+### Reuse a target checkout across a campaign
+
+For example, audit `github.com/Northwind-Trading-Co/support-triage-agent`, propose a repair, then retry the proposal. Cloning at each step duplicates Git objects and files. The caller can keep one managed clone and a stable checkout called `primary` for this repository.
+
+1. Record the verified repository identity, expected origin, approved full base commit, checkout path, owner, run ID, stage and cleanup state outside the checkout. Use a detached checkout at that commit. Reserve the path with an exclusive caller lock before inspecting it and hold the lock through the job and final checks. Never adopt an unknown checkout.
+2. Before **each** stage or retry, require the following results from the reserved path. Compare against the run record, even when the directory name looks right.
+
+   | Git command | Required result |
+   | --- | --- |
+   | `git rev-parse --show-toplevel` | The recorded checkout root |
+   | `git remote get-url --all origin` | Exactly the expected URL |
+   | `git rev-parse --verify HEAD` | The approved commit |
+   | `git worktree list --porcelain` | This checkout is detached and unlocked |
+   | `git rev-parse --absolute-git-dir` | Inspect this worktree's Git directory for locks and unfinished operations. Stop on `*.lock`, `MERGE_HEAD`, `CHERRY_PICK_HEAD`, `REVERT_HEAD`, `rebase-apply`, `rebase-merge`, `sequencer` or `BISECT_START`, even with a clean status. |
+   | `git status --porcelain=v1 --untracked-files=all --ignored` | Empty, including ignored output |
+
+3. From that root run `python "$SKILL/scripts/showcase.py" --meta "$M" describe`, then use `topics` in place of `describe` for the proposal and retry. Use absolute skill and matching metadata paths. Keep results in separate scratch files outside all checkouts. Hand proposals to the approval owner and writer queue. Repeat the checks before marking the checkout reusable and releasing your lock.
+
+**Stop and report a conflict** on a failed check, active owner, lock, interrupted run or Git operation, dirty tree or unpublished work. Preserve the checkout, locks, commits and outputs for the owner to reconcile. Unconditional cleanup can destroy the only copy of a repair.
+
+For simultaneous jobs, reserve a distinct path and lock per worker. Under the caller's repository lock, add a new linked checkout once with `git worktree add --detach "$SECOND" "$BASE"` from the managed clone. This shares Git objects while isolating files and indexes. Record and check it the same way. Keep shared refs and configuration unchanged. Mark idle paths as reusable or pending owner review before any retirement.
+
+To rehearse this offline with Northwind, use a full source checkout that includes the tests. Install the [test dependencies](CONTRIBUTING.md#changing-this-skill) and run `python -m pytest -q tests/test_campaign_checkout.py` from the skill root.
 
 ## 4. Inspect the outputs
 
