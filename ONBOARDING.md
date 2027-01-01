@@ -72,7 +72,7 @@ For example, audit `github.com/Northwind-Trading-Co/support-triage-agent`, propo
 
 For simultaneous jobs, reserve a distinct path and lock per worker. Under the caller's repository lock, add a new linked checkout once with `git worktree add --detach "$SECOND" "$BASE"` from the managed clone. This shares Git objects while isolating files and indexes. Record and check it the same way. Keep shared refs and configuration unchanged. Mark idle paths as reusable or pending owner review before any retirement.
 
-Try the [offline Northwind rehearsal](tests/test_campaign_checkout.py) from the skill root with `python -m pytest -q tests/test_campaign_checkout.py` after installing the [test dependencies](CONTRIBUTING.md#changing-this-skill).
+To rehearse this offline with Northwind, use a full source checkout that includes the tests. Install the [test dependencies](CONTRIBUTING.md#changing-this-skill) and run `python -m pytest -q tests/test_campaign_checkout.py` from the skill root.
 
 ## 4. Inspect the outputs
 
